@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lachica Radio">
+<meta name="theme-color" content="#090b10">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Lachica Radio</title>
+<style>
+:root{--bg:#090b10;--bg2:#121621;--card:rgba(22,27,40,0.88);--border:rgba(255,255,255,0.09);--accent:#8b5cf6;--accent2:#ec4899;--ok:#10b981;--bad:#ef4444;--warn:#f59e0b;--txt:#f8fafc;--muted:#94a3b8;--glass-blur:14px;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;}
+html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--txt);overflow-x:hidden;}
+body.has-bg{background-size:cover;background-position:center;background-attachment:fixed;}
+.bg-overlay{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at top right,rgba(139,92,246,0.22),transparent 45%),radial-gradient(circle at bottom left,rgba(236,72,153,0.14),transparent 45%),linear-gradient(160deg,var(--bg),var(--bg2));}
+body.has-bg .bg-overlay{background:rgba(9,11,16,0.68);backdrop-filter:blur(4px);}
+.hidden{display:none!important;}
+.container{max-width:680px;margin:0 auto;padding:14px 14px 96px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(var(--glass-blur));box-shadow:0 8px 24px rgba(0,0,0,0.28);}
+.login-wrap{min-height:92vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-box{width:100%;max-width:380px;text-align:center;padding:26px 20px;}
+.logo-badge{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;padding:3px;border:1px solid rgba(255,255,255,0.25);box-shadow:0 8px 24px rgba(139,92,246,0.4);}
+.logo-badge img{width:100%;height:100%;object-fit:contain;display:block;}
+h1,h2,h3{margin:0 0 8px;font-weight:700;}
+.muted{color:var(--muted);font-size:13px;}
+input,select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,0.34);color:var(--txt);font-size:15px;outline:none;margin-top:6px;}
+input:focus{border-color:var(--accent);}
+.btn{border:none;border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--accent),#6d28d9);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,opacity .15s;}
+.btn:active{transform:scale(0.97);}
+.btn-sec{background:rgba(255,255,255,0.09);border:1px solid var(--border);}
+.btn-ok{background:linear-gradient(135deg,#059669,#10b981);}
+.btn-bad{background:linear-gradient(135deg,#dc2626,#ef4444);}
+.btn-warn{background:linear-gradient(135deg,#d97706,#f59e0b);color:#111;}
+.btn-sm{padding:7px 10px;font-size:12px;border-radius:10px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:4px 2px;}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.08);border:1px solid var(--border);}
+.pill-ok{background:rgba(16,185,129,0.16);color:#34d399;border-color:rgba(16,185,129,0.35);}
+.pill-bad{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.35);}
+.pill-warn{background:rgba(245,158,11,0.18);color:#fbbf24;border-color:rgba(245,158,11,0.35);}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.branch-card{border-right:4px solid var(--ok);}
+.branch-card.off{border-right-color:var(--bad);opacity:0.86;}
+.branch-title{font-size:16px;font-weight:800;}
+.track-box{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.28);font-size:12.5px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.vol-bar{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:6px 8px;border-radius:10px;}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(12,15,24,0.94);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));}
+.tabbtn{flex:1;background:none;border:none;color:var(--muted);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;}
+.tabbtn.active{color:var(--accent);}
+.tabbtn span.ico{font-size:19px;}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.switch-row:last-child{border-bottom:none;}
+.theme-dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid #fff;}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:12px;background:#1e293b;border:1px solid var(--accent);color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,0.45);}
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{width:100%;max-width:420px;max-height:85vh;overflow-y:auto;}
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.perm-chk{display:flex;align-items:center;gap:6px;font-size:12px;background:rgba(255,255,255,0.05);padding:8px;border-radius:10px;}
+.perm-chk input{width:auto;margin:0;}
+</style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+<div id="toast" class="toast hidden"></div>
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrap">
+  <div class="card login-box">
+    <div class="logo-badge"><img src="data:image/png;base64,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" alt="Lachica"></div>
+    <h2>Lachica Radio</h2>
+    <p class="muted">لوحة التحكم المركزية للفروع</p>
+    <div style="text-align:right;margin-top:16px;">
+      <label class="muted">اسم المستخدم</label>
+      <input id="loginUser" placeholder="أحمد" autocomplete="username">
+      <label class="muted" style="display:block;margin-top:10px;">كود الدخول (PIN)</label>
+      <input id="loginPin" type="password" inputmode="numeric" maxlength="8" placeholder="123">
+    </div>
+    <button class="btn" style="width:100%;margin-top:16px;padding:13px;" onclick="doLogin()">دخول</button>
+    <p id="loginErr" class="muted" style="color:#f87171;margin-top:10px;min-height:18px;"></p>
+  </div>
+</div>
+<!-- MAIN APP VIEW -->
+<div id="appView" class="container hidden">
+  <div class="topbar">
+    <div class="row">
+      <div class="logo-badge" style="width:38px;height:38px;border-radius:12px;margin:0;padding:2px;"><img src="data:image/png;base64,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" alt="Lachica"></div>
+      <div><div style="font-weight:800;font-size:16px;">Lachica Radio</div><div id="userBadge" class="muted"></div></div>
+    </div>
+    <div class="row">
+      <button class="btn btn-sec btn-sm" onclick="refreshAll(true)">↻ تحديث</button>
+      <button class="btn btn-sec btn-sm" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+  <!-- TAB 1: BRANCHES (GLOBAL TOP + PER-BRANCH LIST) -->
+  <div id="tabBranches">
+    <div id="wSummary" class="card">
+      <div class="between">
+        <div><span id="onlinePill" class="pill pill-ok">0 / 0 Online</span> <span id="slotPill" class="pill">--</span></div>
+        <span id="srvTime" class="muted">--</span>
+      </div>
+      <div id="globalActionsRow" class="row" style="margin-top:10px;">
+        <button id="btnPauseAll" class="btn btn-warn btn-sm" onclick="broadcastAll('pause_all')">⏸ إيقاف الكل</button>
+        <button id="btnResumeAll" class="btn btn-ok btn-sm" onclick="broadcastAll('resume_all')">▶ تشغيل الكل</button>
+        <button id="btnSkipAll" class="btn btn-sec btn-sm" onclick="broadcastAll('skip_all')">⏭ Skip للكل</button>
+      </div>
+    </div>
+    <div id="wBroadcast" class="card">
+      <div class="between"><h3>🎵 تشغيل أغنية معينة الآن (لكل الفروع)</h3></div>
+      <div class="muted">يشغّل الأغنية فوراً ثم يعيد البلاي ليست المجدولة تلقائياً بعد انتهائها</div>
+      <div class="row" style="margin-top:8px;">
+        <input id="broadcastUrl" placeholder="ضع رابط الأغنية من أنغامي https://open.anghami.com/..." style="flex:1;margin-top:0;">
+        <button class="btn" onclick="broadcastSongAll()">تشغيل للكل</button>
+      </div>
+    </div>
+    <div class="between" style="margin:6px 2px 8px;">
+      <span style="font-weight:800;font-size:15px;">قائمة الفروع</span>
+      <label class="muted row" style="gap:4px;"><input id="chkOnlyOnline" type="checkbox" style="width:auto;margin:0;" onchange="renderBranches()"> الأونلاين فقط</label>
+    </div>
+    <div id="branchesList"></div>
+  </div>
+  <!-- TAB 2: SCHEDULE -->
+  <div id="tabSchedule" class="hidden">
+    <div class="card">
+      <div class="between"><h3>📅 جدول البلاي ليست</h3><button id="btnAddSlot" class="btn btn-sm" onclick="addScheduleRow()">+ إضافة فترة</button></div>
+      <div id="scheduleRows"></div>
+      <button id="btnSaveSched" class="btn btn-ok" style="width:100%;margin-top:12px;" onclick="saveSchedule()">حفظ الجدول لكل الفروع</button>
+    </div>
+  </div>
+  <!-- TAB 3: GLOBAL SETTINGS -->
+  <div id="tabSettings" class="hidden">
+    <div class="card">
+      <h3>⚙️ الإعدادات العامة (لكل الفروع)</h3>
+      <div class="switch-row"><span>التشغيل العشوائي (Shuffle)</span><input id="setShuffle" type="checkbox" style="width:22px;height:22px;"></div>
+      <div class="switch-row"><span>قفل شاشة الكاشير والماوس (Kiosk)</span><input id="setKiosk" type="checkbox" style="width:22px;height:22px;"></div>
+      <div class="switch-row"><span>الحد الأدنى العام لصوت الويندوز (%)</span><input id="setVol" type="number" min="10" max="100" style="width:90px;margin:0;"></div>
+      <div class="switch-row"><span>التوقف قبل الأذان (دقائق)</span><input id="setPBefore" type="number" min="0" max="60" style="width:90px;margin:0;"></div>
+      <div class="switch-row"><span>الاستئناف بعد الأذان (دقائق)</span><input id="setPAfter" type="number" min="0" max="120" style="width:90px;margin:0;"></div>
+      <div class="switch-row"><span>أقصى مدة لتكرار الأغنية (دقائق)</span><input id="setMaxSong" type="number" min="3" max="60" style="width:90px;margin:0;"></div>
+      <button id="btnSaveSet" class="btn btn-ok" style="width:100%;margin-top:12px;" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+  </div>
+  <!-- TAB 4: THEME, PIN & ADMIN USERS -->
+  <div id="tabAccount" class="hidden">
+    <div class="card">
+      <h3>🎨 المظهر والخلفية (على جهازك)</h3>
+      <div class="row" style="margin:10px 0;">
+        <div class="theme-dot" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);" onclick="setTheme('#090b10','#121621','#8b5cf6')"></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#0ea5e9,#1e3a8a);" onclick="setTheme('#06101f','#0f2447','#0ea5e9')"></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#10b981,#064e3b);" onclick="setTheme('#041410','#0a2e25','#10b981')"></div>
+        <div class="theme-dot" style="background:linear-gradient(135deg,#f59e0b,#78350f);" onclick="setTheme('#120d05','#261a08','#f59e0b')"></div>
+        <div class="theme-dot" style="background:#000;" onclick="setTheme('#000000','#111111','#a855f7')"></div>
+      </div>
+      <label class="muted">رابط أو رفع صورة خلفية للتطبيق:</label>
+      <div class="row" style="margin-top:6px;">
+        <input id="bgUrlInput" placeholder="رابط صورة https://..." style="flex:1;margin:0;">
+        <button class="btn btn-sm" onclick="applyBgUrl()">تطبيق</button>
+        <button class="btn btn-sec btn-sm" onclick="clearBg()">مسح</button>
+      </div>
+      <div style="margin-top:10px;"><label class="muted">أو اختر صورة من الموبايل: <input type="file" accept="image/*" onchange="pickBgFile(this)" style="margin-top:4px;"></label></div>
+      <div class="switch-row" style="margin-top:8px;"><span>إظهار كارت الملخص العلوي</span><input id="togWSummary" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
+      <div class="switch-row"><span>إظهار كارت الأغنية المؤقتة للكل</span><input id="togWBroadcast" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
+    </div>
+    <div class="card">
+      <h3>🔐 تغيير كود الدخول الخاص بك فقط</h3>
+      <div class="row">
+        <input id="ownNewPin" type="password" inputmode="numeric" maxlength="8" placeholder="الكود الجديد (4-8 أرقام)" style="flex:1;margin:0;">
+        <button class="btn" onclick="changeOwnPin()">تغيير كودي</button>
+      </div>
+    </div>
+    <div id="adminUsersCard" class="card hidden">
+      <div class="between"><h3>👥 إدارة المستخدمين والصلاحيات</h3><button class="btn btn-sm" onclick="openAddUser()">+ مستخدم جديد</button></div>
+      <div class="muted" style="margin-bottom:8px;">تقدر تضيف أي شخص بكود 2026 وتحدد صلاحياته أو تلغي دخوله فوراً.</div>
+      <div id="usersList"></div>
+    </div>
+  </div>
+</div>
+<!-- BOTTOM TAB BAR -->
+<div id="tabBar" class="tabbar hidden">
+  <button class="tabbtn active" onclick="switchTab('Branches',this)"><span class="ico">📻</span>الفروع</button>
+  <button class="tabbtn" onclick="switchTab('Schedule',this)"><span class="ico">📅</span>الجدول</button>
+  <button class="tabbtn" onclick="switchTab('Settings',this)"><span class="ico">⚙️</span>الإعدادات</button>
+  <button class="tabbtn" onclick="switchTab('Account',this)"><span class="ico">🎨</span>المظهر</button>
+</div>
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
+  <div id="modalBox" class="card modal"></div>
+</div>
+<script>
+var STATE = { user:null, pin:"", data:null, pollTimer:null };
+function $(id){ return document.getElementById(id); }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.remove("hidden"); setTimeout(function(){ t.classList.add("hidden"); }, 2600); }
+var GAS_URL = "https://script.google.com/macros/s/AKfycbwXhr-lfnSFAa-3tRM5xQFpJggrJ_eOpd675u02JWNNoEz66etfJNOwe-dV2QQIahFI/exec";
+function buildPayload(fn, a){
+  if(fn==="appLogin") return {action:"login", username:a[0], pin:a[1]};
+  if(fn==="appGetDashboard") return {action:"dashboard", username:a[0], pin:a[1]};
+  if(fn==="appBranchCommand") return {action:"branch_cmd", username:a[0], pin:a[1], branchName:a[2], cmd:a[3]};
+  if(fn==="appBroadcastAll") return {action:"broadcast_all", username:a[0], pin:a[1], cmd:a[2]};
+  if(fn==="appSaveSchedule") return {action:"save_schedule", username:a[0], pin:a[1], rows:a[2]};
+  if(fn==="appSaveSettings") return {action:"save_settings", username:a[0], pin:a[1], settings:a[2]};
+  if(fn==="appChangeOwnPin") return {action:"change_own_pin", username:a[0], pin:a[1], newPin:a[2]};
+  if(fn==="appManageUsers") return {action:"manage_users", username:a[0], pin:a[1], op:a[2]};
+  return {action:fn};
+}
+function rpc(fn, args, cb){
+  if (window.google && google.script && google.script.run) {
+    var runner = google.script.run.withSuccessHandler(cb).withFailureHandler(function(err){ toast("خطأ: "+err); });
+    runner[fn].apply(runner, args);
+    return;
+  }
+  fetch(GAS_URL, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(buildPayload(fn, args || []))
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(res){ if(cb) cb(res); })
+  .catch(function(err){
+    toast("تعذر الاتصال بالسيرفر");
+    if(cb) cb({ ok:false, code:"NET_ERROR", error:"تعذر الاتصال بالسيرفر، تأكد من الإنترنت" });
+  });
+}
+function hasPerm(p){ return STATE.user && (STATE.user.role==="ADMIN" || (STATE.user.perms && STATE.user.perms[p])); }
+function loadPrefs(){
+  try {
+    var th = JSON.parse(lsGet("lachica_theme")||"null");
+    if(th){ document.documentElement.style.setProperty("--bg",th.b1); document.documentElement.style.setProperty("--bg2",th.b2); document.documentElement.style.setProperty("--accent",th.ac); }
+    var bg = lsGet("lachica_bg")||"";
+    if(bg){ document.body.style.backgroundImage="url('" + bg.replace(/'/g,"") + "')"; document.body.classList.add("has-bg"); $("bgUrlInput").value=bg.indexOf("data:")===0?"":bg; }
+    var ui = JSON.parse(lsGet("lachica_ui")||"null") || {sum:true,bcast:true};
+    $("togWSummary").checked = ui.sum !== false; $("togWBroadcast").checked = ui.bcast !== false;
+    $("wSummary").classList.toggle("hidden", ui.sum === false);
+    if($("wBroadcast")) $("wBroadcast").classList.toggle("hidden", !hasPerm("can_broadcast_song") || ui.bcast === false);
+  } catch(e){}
+}
+function setTheme(b1,b2,ac){ lsSet("lachica_theme",JSON.stringify({b1:b1,b2:b2,ac:ac})); loadPrefs(); toast("تم تغيير الثيم"); }
+function applyBgUrl(){ var u=$("bgUrlInput").value.trim(); if(!u)return; lsSet("lachica_bg",u); loadPrefs(); toast("تم تطبيق الخلفية"); }
+function clearBg(){ lsDel("lachica_bg"); document.body.style.backgroundImage=""; document.body.classList.remove("has-bg"); $("bgUrlInput").value=""; toast("تم إزالة الخلفية"); }
+function pickBgFile(inp){ var f=inp.files && inp.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ try{ lsSet("lachica_bg",r.result); loadPrefs(); toast("تم حفظ الصورة"); }catch(e){ toast("الصورة كبيرة جداً"); } }; r.readAsDataURL(f); }
+function saveUiPrefs(){ lsSet("lachica_ui", JSON.stringify({sum:$("togWSummary").checked, bcast:$("togWBroadcast").checked})); loadPrefs(); }
+function doLogin(){
+  var u=$("loginUser").value.trim(), p=$("loginPin").value.trim();
+  $("loginErr").textContent="";
+  rpc("appLogin",[u,p],function(res){
+    if(!res || !res.ok){ $("loginErr").textContent=(res&&res.error)||"فشل الدخول"; return; }
+    STATE.user=res.user; STATE.pin=p;
+    lsSet("lachica_auth", JSON.stringify({u:res.user.username, p:p}));
+    enterApp();
+  });
+}
+function doLogout(){ lsDel("lachica_auth"); clearInterval(STATE.pollTimer); STATE.user=null; STATE.pin=""; $("appView").classList.add("hidden"); $("tabBar").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
+function enterApp(){
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("tabBar").classList.remove("hidden");
+  $("userBadge").textContent = STATE.user.username + " (" + (STATE.user.role==="ADMIN"?"مدير":"مشرف") + ")";
+  applyRoleVisibility(); loadPrefs(); refreshAll(true);
+  clearInterval(STATE.pollTimer); STATE.pollTimer = setInterval(function(){ refreshAll(false); }, 15000);
+}
+function applyRoleVisibility(){
+  var ui = JSON.parse(lsGet("lachica_ui")||"null") || {sum:true,bcast:true};
+  $("wBroadcast").classList.toggle("hidden", !hasPerm("can_broadcast_song") || ui.bcast===false);
+  $("btnPauseAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
+  $("btnResumeAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
+  $("btnSkipAll").classList.toggle("hidden", !hasPerm("can_skip"));
+  $("btnAddSlot").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
+  $("btnSaveSched").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
+  $("btnSaveSet").classList.toggle("hidden", !hasPerm("can_edit_global"));
+  $("adminUsersCard").classList.toggle("hidden", STATE.user.role!=="ADMIN");
+}
+function switchTab(name, btn){
+  ["Branches","Schedule","Settings","Account"].forEach(function(t){ $("tab"+t).classList.toggle("hidden", t!==name); });
+  Array.from(document.querySelectorAll(".tabbtn")).forEach(function(b){ b.classList.remove("active"); });
+  if(btn) btn.classList.add("active");
+}
+function refreshAll(showToast){
+  if(!STATE.user) return;
+  rpc("appGetDashboard",[STATE.user.username, STATE.pin], function(res){
+    if(!res || !res.ok){
+      if(res && (res.code==="AUTH_REVOKED" || res.code==="AUTH_INVALID")){ toast(res.error); doLogout(); }
+      return;
+    }
+    STATE.user = res.user; STATE.data = res;
+    applyRoleVisibility(); renderSummary(); renderBranches(); renderSchedule(); renderSettings(); renderUsers();
+    if(showToast) toast("تم التحديث");
+  });
+}
+function renderSummary(){
+  var d=STATE.data; if(!d) return;
+  var bs=d.branches||[], onl=bs.filter(function(b){return b.online;}).length;
+  $("onlinePill").textContent = onl + " / " + bs.length + " Online";
+  $("onlinePill").className = "pill " + (onl>0?"pill-ok":"pill-bad");
+  var playingSlots = bs.map(function(b){return b.active_playlist;}).filter(function(x){return x && x!=="-";});
+  $("slotPill").textContent = playingSlots[0] || "Schedule";
+  $("srvTime").textContent = (d.server_time||"").slice(11);
+}
+function renderBranches(){
+  var d=STATE.data; if(!d) return;
+  var onlyOn = $("chkOnlyOnline").checked;
+  var list = (d.branches||[]).filter(function(b){ return !onlyOn || b.online; });
+  var html = "";
+  var gVol = (d.settings && d.settings.min_system_volume_percent) || 50;
+  list.forEach(function(b){
+    var c = b.control || {};
+    var curVol = c.lock_local_volume && c.custom_volume!==null ? c.custom_volume : (parseInt(b.volume_pct,10)||gVol);
+    var paused = !!c.paused_override;
+    var unlocked = !!c.unlock_override;
+    var escName = b.branch_name.replace(/'/g,"\\'");
+    html += "<div class='card branch-card "+(b.online?"":"off")+"'>";
+    html += "<div class='between'><div><span class='branch-title'>"+b.branch_name+"</span> <span class='pill "+(b.online?"pill-ok":"pill-bad")+"'>"+(b.online?"🟢 Online":"🔴 Offline")+"</span></div><span class='pill'>"+(b.version||"-")+"</span></div>";
+    html += "<div class='muted' style='margin-top:4px;'>القائمة: <b>"+b.active_playlist+"</b> • آخر ظهور: "+b.last_seen+(paused?" • <span style='color:#fbbf24'>متوقف يدوياً</span>":"")+"</div>";
+    html += "<div class='track-box'><span>🎵 "+(b.current_track||"—")+"</span><span>🔊 "+(b.volume_pct||curVol+"%")+(c.lock_local_volume?" (مثبّت "+curVol+"%)":"")+"</span></div>";
+    html += "<div class='row'>";
+    if(hasPerm("can_volume")){
+      html += "<div class='vol-bar'>";
+      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.max(5,curVol-10)+")\">🔉 -</button>";
+      html += "<b style='min-width:34px;text-align:center;font-size:12px;'>"+curVol+"%</b>";
+      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.min(100,curVol+10)+")\">🔊 +</button>";
+      if(c.lock_local_volume) html += "<button class='btn btn-sec btn-sm' title='إرجاع للصوت العام' onclick=\"branchCmd('"+escName+"',{action:'use_global_volume'})\">عام</button>";
+      html += "</div>";
+    }
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick=\"branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})\">"+(paused?"▶ تشغيل":"⏸ إيقاف")+"</button>";
+    if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">🎵 أغنية</button>";
+    if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?"🔒 قفل":"🔓 فتح")+"</button>";
+    html += "</div></div>";
+  });
+  $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
+}
+function branchVol(name, vol){ branchCmd(name, {action:"set_volume", volume:vol}); }
+function branchCmd(name, cmd){
+  rpc("appBranchCommand",[STATE.user.username, STATE.pin, name, cmd], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل التنفيذ"); return; }
+    toast("تم إرسال الأمر لـ "+name+" (ينفذ خلال ثوانٍ)");
+    refreshAll(false);
+  });
+}
+function broadcastAll(act){
+  rpc("appBroadcastAll",[STATE.user.username, STATE.pin, {action:act}], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل"); return; }
+    toast("تم الإرسال لـ "+res.count+" فرع"); refreshAll(false);
+  });
+}
+function broadcastSongAll(){
+  var url = $("broadcastUrl").value.trim();
+  if(!url){ toast("ضع رابط الأغنية أولاً"); return; }
+  rpc("appBroadcastAll",[STATE.user.username, STATE.pin, {action:"play_song_all", url:url}], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل"); return; }
+    toast("سيتم تشغيل الأغنية في "+res.count+" فرع ثم الرجوع للبلاي ليست");
+    $("broadcastUrl").value="";
+  });
+}
+function openBranchSong(bName){
+  var h = "<h3>🎵 تشغيل لـ "+bName+" فقط</h3><label class='muted'>رابط الأغنية من أنغامي</label><input id='mSongUrl' placeholder='https://open.anghami.com/...'>";
+  h += "<div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick=\"var u=$('mSongUrl').value.trim(); if(u){branchCmd('"+bName.replace(/'/g,"\\'")+"',{action:'play_song',url:u}); closeModal();}\">تشغيل الأغنية الآن</button>";
+  h += "<button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
+  openModal(h);
+}
+function renderSchedule(){
+  var sched = (STATE.data && STATE.data.schedule) || [];
+  var ro = hasPerm("can_edit_schedule") ? "" : "disabled";
+  var html = "";
+  sched.forEach(function(s, idx){
+    html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
+    html += "<div class='between'><input class='sc-name' "+ro+" value='"+s.name+"' style='flex:1;margin:0;'>"+(ro?"":"<button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button>")+"</div>";
+    html += "<div class='row' style='margin-top:6px;'><input class='sc-st' "+ro+" value='"+s.start_time+"' style='flex:1;margin:0;'><input class='sc-en' "+ro+" value='"+s.end_time+"' style='flex:1;margin:0;'></div>";
+    html += "<input class='sc-url' "+ro+" value='"+s.playlist_url+"'>";
+    html += "</div>";
+  });
+  $("scheduleRows").innerHTML = html;
+}
+function addScheduleRow(){
+  var div=document.createElement("div"); div.className="card"; div.style="background:rgba(0,0,0,0.25);margin-bottom:8px;";
+  div.innerHTML = "<div class='between'><input class='sc-name' placeholder='الاسم' style='flex:1;margin:0;'><button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button></div><div class='row' style='margin-top:6px;'><input class='sc-st' value='09:00' style='flex:1;margin:0;'><input class='sc-en' value='14:00' style='flex:1;margin:0;'></div><input class='sc-url' placeholder='https://open.anghami.com/...'>";
+  $("scheduleRows").appendChild(div);
+}
+function removeSchedRow(btn){ btn.closest(".card").remove(); }
+function saveSchedule(){
+  var cards = Array.from($("scheduleRows").children);
+  var rows = cards.map(function(c){ return { name:c.querySelector(".sc-name").value, start_time:c.querySelector(".sc-st").value, end_time:c.querySelector(".sc-en").value, playlist_url:c.querySelector(".sc-url").value }; });
+  rpc("appSaveSchedule",[STATE.user.username, STATE.pin, rows], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"خطأ في الحفظ"); return; }
+    toast("تم حفظ الجدول!"); refreshAll(false);
+  });
+}
+function renderSettings(){
+  var s = (STATE.data && STATE.data.settings) || {};
+  var ro = !hasPerm("can_edit_global");
+  $("setShuffle").checked=!!s.shuffle_mode; $("setShuffle").disabled=ro;
+  $("setKiosk").checked=!!s.kiosk_lock; $("setKiosk").disabled=ro;
+  $("setVol").value=s.min_system_volume_percent||50; $("setVol").disabled=ro;
+  $("setPBefore").value=s.prayer_pause_before_minutes||1; $("setPBefore").disabled=ro;
+  $("setPAfter").value=s.prayer_resume_after_minutes||5; $("setPAfter").disabled=ro;
+  $("setMaxSong").value=s.max_same_song_minutes||3; $("setMaxSong").disabled=ro;
+}
+function saveSettings(){
+  var obj={ shuffle_mode:$("setShuffle").checked, kiosk_lock:$("setKiosk").checked, min_system_volume_percent:$("setVol").value, prayer_pause_before_minutes:$("setPBefore").value, prayer_resume_after_minutes:$("setPAfter").value, max_same_song_minutes:$("setMaxSong").value };
+  rpc("appSaveSettings",[STATE.user.username, STATE.pin, obj], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"خطأ"); return; }
+    toast("تم حفظ الإعدادات العامة"); refreshAll(false);
+  });
+}
+function changeOwnPin(){
+  var np = $("ownNewPin").value.trim();
+  rpc("appChangeOwnPin",[STATE.user.username, STATE.pin, np], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل تغيير الكود"); return; }
+    STATE.pin = np; lsSet("lachica_auth", JSON.stringify({u:STATE.user.username, p:np}));
+    $("ownNewPin").value=""; toast("تم تغيير كودك الشخصي فقط بنجاح!");
+  });
+}
+var PERM_LABELS = {can_volume:"تعديل الصوت", can_skip:"تخطي الأغنية", can_play_pause:"تشغيل/إيقاف", can_broadcast_song:"تشغيل أغنية مؤقتة", can_edit_schedule:"تعديل الجدول", can_edit_global:"الإعدادات العامة", can_lock_control:"فتح/قفل الشاشة"};
+function renderUsers(){
+  if(!STATE.user || STATE.user.role!=="ADMIN") return;
+  var us = (STATE.data && STATE.data.users) || [];
+  var html = "";
+  us.forEach(function(u){
+    var esc = u.username.replace(/'/g,"\\'");
+    html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
+    html += "<div class='between'><div><b>"+u.username+"</b> <span class='pill'>"+u.role+"</span></div><span class='pill "+(u.active?"pill-ok":"pill-bad")+"'>"+(u.active?"نشط":"موقوف")+"</span></div>";
+    if(u.role!=="ADMIN"){
+      html += "<div class='perm-grid'>";
+      for(var p in PERM_LABELS){
+        html += "<label class='perm-chk'><input type='checkbox' "+(u.perms[p]?"checked":"")+" onchange=\"toggleUserPerm('"+esc+"','"+p+"',this.checked)\"> "+PERM_LABELS[p]+"</label>";
+      }
+      html += "</div>";
+      html += "<div class='row' style='margin-top:8px;'><button class='btn btn-sm "+(u.active?"btn-bad":"btn-ok")+"' onclick=\"userOp('"+esc+"','toggle_active')\">"+(u.active?"إلغاء دخوله الآن":"إعادة تفعيل")+"</button><button class='btn btn-sec btn-sm' onclick=\"userOp('"+esc+"','reset_pin')\">إرجاع كوده 2026</button><button class='btn btn-sec btn-sm' onclick=\"userOp('"+esc+"','delete')\">حذف</button></div>";
+    } else { html += "<div class='muted' style='margin-top:6px;'>صلاحيات كاملة (المدير)</div>"; }
+    html += "</div>";
+  });
+  $("usersList").innerHTML = html;
+}
+function userOp(name, op){ rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:op, targetUsername:name}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم التحديث"); refreshAll(false); }); }
+function toggleUserPerm(name, key, val){
+  var u = (STATE.data.users||[]).filter(function(x){return x.username===name;})[0]; if(!u)return;
+  var perms = Object.assign({}, u.perms); perms[key] = val;
+  rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"update_perms", targetUsername:name, perms:perms}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم تعديل الصلاحية"); });
+}
+function openAddUser(){
+  var h = "<h3>+ إضافة مستخدم جديد</h3><label class='muted'>الاسم</label><input id='nuName' placeholder='مثلاً Ahmed'><label class='muted' style='display:block;margin-top:8px;'>كود البداية</label><input id='nuPin' value='2026' inputmode='numeric'>";
+  h += "<div class='perm-grid'>";
+  for(var p in PERM_LABELS){ var def = (p==="can_volume"||p==="can_skip"||p==="can_play_pause")?"checked":""; h += "<label class='perm-chk'><input type='checkbox' class='nu-perm' data-k='"+p+"' "+def+"> "+PERM_LABELS[p]+"</label>"; }
+  h += "</div><div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick='submitAddUser()'>حفظ المستخدم</button><button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
+  openModal(h);
+}
+function submitAddUser(){
+  var nm=$("nuName").value.trim(), pn=$("nuPin").value.trim(), perms={};
+  Array.from(document.querySelectorAll(".nu-perm")).forEach(function(ch){ perms[ch.dataset.k]=ch.checked; });
+  rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"add", targetUsername:nm, pin:pn, role:"STAFF", perms:perms}], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل"); return; }
+    closeModal(); toast("تم إضافة "+nm); refreshAll(false);
+  });
+}
+["loginUser","loginPin"].forEach(function(id){ var el=$(id); if(el) el.addEventListener("keydown", function(e){ if(e.key==="Enter") doLogin(); });});
+function openModal(h){ $("modalBox").innerHTML=h; $("modalBg").classList.remove("hidden"); }
+function closeModal(){ $("modalBg").classList.add("hidden"); }
+(function init(){
+  loadPrefs();
+  try {
+    var saved = JSON.parse(lsGet("lachica_auth")||"null");
+    if(saved && saved.u && saved.p){ $("loginUser").value=saved.u; $("loginPin").value=saved.p; doLogin(); }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
