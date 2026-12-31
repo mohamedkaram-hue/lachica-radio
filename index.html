@@ -125,8 +125,73 @@ input:focus{border-color:var(--accent);}
   <div id="tabSchedule" class="hidden">
     <div class="card">
       <div class="between"><h3>📅 جدول البلاي ليست</h3><button id="btnAddSlot" class="btn btn-sm" onclick="addScheduleRow()">+ إضافة فترة</button></div>
+      <div class="muted" style="margin-bottom:8px;">يمكنك اختيار رابط أنغامي أو قائمة أغاني MP3 المحلية (<code>local://...</code>)</div>
       <div id="scheduleRows"></div>
       <button id="btnSaveSched" class="btn btn-ok" style="width:100%;margin-top:12px;" onclick="saveSchedule()">حفظ الجدول لكل الفروع</button>
+    </div>
+  </div>
+  <!-- TAB 2.5: MEDIA (VOICEOVER, ADHAN, LOCAL PLAYLISTS) -->
+  <div id="tabMedia" class="hidden">
+    <div id="driveWarnCard" class="card hidden" style="border-color:var(--warn);">
+      <div style="font-weight:800;color:var(--warn);">⚠️ تنبيه تفعيل Google Drive</div>
+      <div id="driveWarnMsg" class="muted" style="margin-top:4px;"></div>
+    </div>
+    <div class="card">
+      <div class="between"><h3>🎙️ إعلانات الفويس أوفر (Voiceover)</h3><a id="lnkDriveVo" target="_blank" class="btn btn-sec btn-sm hidden">📂 Drive</a></div>
+      <div class="muted">بتنزل MP3 تلقائياً في كل الفروع وتشتغل في المدة والفترة المحددة</div>
+      <div class="switch-row"><span>تفعيل الـ Voiceover في الفروع</span><input id="voEnabled" type="checkbox" style="width:22px;height:22px;"></div>
+      <div class="switch-row"><span>يتكرر كل (دقيقة)</span><input id="voInterval" type="number" min="1" max="240" style="width:90px;margin:0;"></div>
+      <div class="row" style="margin-top:8px;">
+        <div style="flex:1;"><label class="muted">من الساعة</label><input id="voStart" type="time" value="09:00"></div>
+        <div style="flex:1;"><label class="muted">إلى الساعة</label><input id="voEnd" type="time" value="23:59"></div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button id="btnSaveVo" class="btn btn-ok" style="flex:1;" onclick="saveMediaSettings('vo')">💾 حفظ إعدادات Voiceover</button>
+        <button id="btnPlayVoAll" class="btn btn-warn" onclick="broadcastAll('play_voiceover_all')">📢 إذاعة الآن للكل</button>
+      </div>
+      <div id="voUploadBox" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+        <label class="muted">رفع ملف صوت MP3 من جهازك لـ 1_Voiceovers:</label>
+        <div class="row" style="margin-top:6px;">
+          <input id="voFileInp" type="file" accept=".mp3,.wav,.ogg,audio/*" multiple style="flex:1;margin:0;padding:8px;">
+          <button class="btn btn-sm" onclick="uploadSelectedFiles('voiceover','voFileInp','')">⬆ رفع</button>
+        </div>
+      </div>
+      <div id="voFilesList" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="between"><h3>🕌 صوت الأذان (MP3 أو رابط أنغامي)</h3><a id="lnkDriveAdhan" target="_blank" class="btn btn-sec btn-sm hidden">📂 Drive</a></div>
+      <div class="muted">ملف الـ MP3 ينزل على أجهزة الفروع ويشتغل وقت الأذان، أو اختر رابط أنغامي</div>
+      <label class="muted" style="display:block;margin-top:10px;">وضع الأذان وقت الصلاة:</label>
+      <select id="setAdhanMode" onchange="toggleAdhanUrlBox()">
+        <option value="mp3">🔊 تشغيل ملف الأذان MP3 من الجهاز (ينزل تلقائياً)</option>
+        <option value="anghami">🎵 تشغيل رابط أنغامي وقت الأذان</option>
+        <option value="silent">🔇 إيقاف الصوت فقط بدون أذان (صامت)</option>
+      </select>
+      <div id="adhanAnghamiBox" class="hidden" style="margin-top:8px;">
+        <label class="muted">رابط الأذان أو القرآن على أنغامي:</label>
+        <input id="setAdhanUrl" placeholder="https://open.anghami.com/...">
+      </div>
+      <button id="btnSaveAdhan" class="btn btn-ok" style="width:100%;margin-top:10px;" onclick="saveMediaSettings('adhan')">💾 حفظ وضع الأذان</button>
+      <div id="adhanUploadBox" style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+        <label class="muted">رفع ملف الأذان MP3 لـ 2_Adhan:</label>
+        <div class="row" style="margin-top:6px;">
+          <input id="adhanFileInp" type="file" accept=".mp3,.wav,.ogg,audio/*" style="flex:1;margin:0;padding:8px;">
+          <button class="btn btn-sm" onclick="uploadSelectedFiles('adhan','adhanFileInp','')">⬆ رفع</button>
+        </div>
+      </div>
+      <div id="adhanFilesList" style="margin-top:10px;"></div>
+    </div>
+    <div class="card">
+      <div class="between"><h3>💿 أغاني الجهاز (MP3 Playlist Offline)</h3><a id="lnkDriveLocal" target="_blank" class="btn btn-sec btn-sm hidden">📂 Drive</a></div>
+      <div class="muted">أي أغاني MP3 ترفعها هنا أو تحطها في Drive بتنزل تلقائياً في كل الفروع، ولو مسحت أغنية بتتمسح من كل الفروع لوحدها.</div>
+      <div id="localUploadBox" style="margin-top:10px;">
+        <input id="locPlName" placeholder="اسم القائمة (اختياري — اتركه فاضي لـ default)">
+        <div class="row" style="margin-top:6px;">
+          <input id="locFileInp" type="file" accept=".mp3,.wav,.ogg,audio/*" multiple style="flex:1;margin:0;padding:8px;">
+          <button class="btn btn-sm" onclick="uploadSelectedFiles('local','locFileInp',$('locPlName').value)">⬆ رفع أغاني</button>
+        </div>
+      </div>
+      <div id="locFilesList" style="margin-top:10px;"></div>
     </div>
   </div>
   <!-- TAB 3: GLOBAL SETTINGS -->
@@ -181,6 +246,7 @@ input:focus{border-color:var(--accent);}
 <div id="tabBar" class="tabbar hidden">
   <button class="tabbtn active" onclick="switchTab('Branches',this)"><span class="ico">📻</span>الفروع</button>
   <button class="tabbtn" onclick="switchTab('Schedule',this)"><span class="ico">📅</span>الجدول</button>
+  <button class="tabbtn" onclick="switchTab('Media',this)"><span class="ico">🎙️</span>الصوتيات</button>
   <button class="tabbtn" onclick="switchTab('Settings',this)"><span class="ico">⚙️</span>الإعدادات</button>
   <button class="tabbtn" onclick="switchTab('Account',this)"><span class="ico">🎨</span>المظهر</button>
 </div>
@@ -205,6 +271,9 @@ function buildPayload(fn, a){
   if(fn==="appSaveSettings") return {action:"save_settings", username:a[0], pin:a[1], settings:a[2]};
   if(fn==="appChangeOwnPin") return {action:"change_own_pin", username:a[0], pin:a[1], newPin:a[2]};
   if(fn==="appManageUsers") return {action:"manage_users", username:a[0], pin:a[1], op:a[2]};
+  if(fn==="appUploadMedia") return {action:"upload_media", username:a[0], pin:a[1], media:a[2]};
+  if(fn==="appDeleteMedia") return {action:"delete_media", username:a[0], pin:a[1], fileId:a[2]};
+  if(fn==="appSaveMediaSettings") return {action:"save_media_settings", username:a[0], pin:a[1], settings:a[2]};
   return {action:fn};
 }
 function rpc(fn, args, cb){
@@ -270,10 +339,17 @@ function applyRoleVisibility(){
   $("btnAddSlot").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSched").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSet").classList.toggle("hidden", !hasPerm("can_edit_global"));
+  $("btnPlayVoAll").classList.toggle("hidden", !hasPerm("can_broadcast_song"));
+  var canM = hasPerm("can_manage_media");
+  $("btnSaveVo").classList.toggle("hidden", !canM);
+  $("btnSaveAdhan").classList.toggle("hidden", !canM);
+  $("voUploadBox").classList.toggle("hidden", !canM);
+  $("adhanUploadBox").classList.toggle("hidden", !canM);
+  $("localUploadBox").classList.toggle("hidden", !canM);
   $("adminUsersCard").classList.toggle("hidden", STATE.user.role!=="ADMIN");
 }
 function switchTab(name, btn){
-  ["Branches","Schedule","Settings","Account"].forEach(function(t){ $("tab"+t).classList.toggle("hidden", t!==name); });
+  ["Branches","Schedule","Media","Settings","Account"].forEach(function(t){ $("tab"+t).classList.toggle("hidden", t!==name); });
   Array.from(document.querySelectorAll(".tabbtn")).forEach(function(b){ b.classList.remove("active"); });
   if(btn) btn.classList.add("active");
 }
@@ -285,7 +361,7 @@ function refreshAll(showToast){
       return;
     }
     STATE.user = res.user; STATE.data = res;
-    applyRoleVisibility(); renderSummary(); renderBranches(); renderSchedule(); renderSettings(); renderUsers();
+    applyRoleVisibility(); renderSummary(); renderBranches(); renderSchedule(); renderMedia(); renderSettings(); renderUsers();
     if(showToast) toast("تم التحديث");
   });
 }
@@ -360,6 +436,23 @@ function openBranchSong(bName){
   h += "<button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
   openModal(h);
 }
+function buildPlaylistPresetSelect(curUrl, roAttr){
+  var pls = ((STATE.data && STATE.data.media && STATE.data.media.local_playlists) || ["default"]);
+  var h = "<select class='sc-preset' "+roAttr+" onchange='onSchedPresetChange(this)' style='margin-top:6px;'>";
+  h += "<option value=''>🌐 رابط أنغامي (اكتب الرابط بالأسفل)</option>";
+  pls.forEach(function(p){
+    var val = "local://" + p;
+    var sel = (curUrl === val) ? "selected" : "";
+    h += "<option value='"+val+"' "+sel+">💿 أغاني الجهاز MP3 ("+p+")</option>";
+  });
+  h += "</select>";
+  return h;
+}
+function onSchedPresetChange(sel){
+  var card = sel.closest(".card"); var inp = card.querySelector(".sc-url");
+  if(sel.value) inp.value = sel.value;
+  else if(inp.value.indexOf("local://")===0) inp.value = "";
+}
 function renderSchedule(){
   var sched = (STATE.data && STATE.data.schedule) || [];
   var ro = hasPerm("can_edit_schedule") ? "" : "disabled";
@@ -368,6 +461,7 @@ function renderSchedule(){
     html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
     html += "<div class='between'><input class='sc-name' "+ro+" value='"+s.name+"' style='flex:1;margin:0;'>"+(ro?"":"<button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button>")+"</div>";
     html += "<div class='row' style='margin-top:6px;'><input class='sc-st' "+ro+" value='"+s.start_time+"' style='flex:1;margin:0;'><input class='sc-en' "+ro+" value='"+s.end_time+"' style='flex:1;margin:0;'></div>";
+    html += buildPlaylistPresetSelect(s.playlist_url, ro);
     html += "<input class='sc-url' "+ro+" value='"+s.playlist_url+"'>";
     html += "</div>";
   });
@@ -375,8 +469,80 @@ function renderSchedule(){
 }
 function addScheduleRow(){
   var div=document.createElement("div"); div.className="card"; div.style="background:rgba(0,0,0,0.25);margin-bottom:8px;";
-  div.innerHTML = "<div class='between'><input class='sc-name' placeholder='الاسم' style='flex:1;margin:0;'><button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button></div><div class='row' style='margin-top:6px;'><input class='sc-st' value='09:00' style='flex:1;margin:0;'><input class='sc-en' value='14:00' style='flex:1;margin:0;'></div><input class='sc-url' placeholder='https://open.anghami.com/...'>";
+  div.innerHTML = "<div class='between'><input class='sc-name' placeholder='الاسم' style='flex:1;margin:0;'><button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button></div><div class='row' style='margin-top:6px;'><input class='sc-st' value='09:00' style='flex:1;margin:0;'><input class='sc-en' value='14:00' style='flex:1;margin:0;'></div>" + buildPlaylistPresetSelect("", "") + "<input class='sc-url' placeholder='https://open.anghami.com/... أو local://default'>";
   $("scheduleRows").appendChild(div);
+}
+function fmtSize(sz){ return sz > 1048576 ? (sz/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(sz/1024))+" KB"; }
+function toggleAdhanUrlBox(){ $("adhanAnghamiBox").classList.toggle("hidden", $("setAdhanMode").value!=="anghami"); }
+function renderMediaFileList(elId, items, showPlaylistTag){
+  var canM = hasPerm("can_manage_media");
+  if(!items || !items.length){ $(elId).innerHTML = "<div class='muted'>لا توجد ملفات مرفوعة حالياً</div>"; return; }
+  var h = "";
+  items.forEach(function(it){
+    var escId = it.id.replace(/'/g,"\\'");
+    var escName = (it.rel_path||it.name).replace(/'/g,"\\'");
+    h += "<div class='track-box'><span>🎵 <b>"+it.name+"</b>"+(showPlaylistTag && it.playlist!=="default" ? " <span class='pill'>"+it.playlist+"</span>" : "")+" <span class='muted'>("+fmtSize(it.size)+")</span></span>";
+    if(canM) h += "<button class='btn btn-bad btn-sm' onclick=\"deleteMediaFile('"+escId+"','"+escName+"')\">🗑</button>";
+    h += "</div>";
+  });
+  $(elId).innerHTML = h;
+}
+function renderMedia(){
+  var s = (STATE.data && STATE.data.settings) || {};
+  var m = (STATE.data && STATE.data.media) || {drive_ready:false,folders:{},voiceovers:[],adhan:[],local:[]};
+  var ro = !hasPerm("can_manage_media");
+  $("voEnabled").checked = s.voiceover_enabled !== false; $("voEnabled").disabled = ro;
+  $("voInterval").value = s.voiceover_interval_minutes || 45; $("voInterval").disabled = ro;
+  $("voStart").value = s.voiceover_start_time || "09:00"; $("voStart").disabled = ro;
+  $("voEnd").value = s.voiceover_end_time || "23:59"; $("voEnd").disabled = ro;
+  $("setAdhanMode").value = s.adhan_mode || "mp3"; $("setAdhanMode").disabled = ro;
+  $("setAdhanUrl").value = s.adhan_anghami_url || ""; $("setAdhanUrl").disabled = ro;
+  toggleAdhanUrlBox();
+  $("driveWarnCard").classList.toggle("hidden", !!m.drive_ready);
+  if(!m.drive_ready) $("driveWarnMsg").textContent = "تأكد من تفويض Google Drive داخل Apps Script (" + (m.error||"") + ")";
+  var f = m.folders || {};
+  if(f.voiceover_id){ $("lnkDriveVo").href="https://drive.google.com/drive/folders/"+f.voiceover_id; $("lnkDriveVo").classList.remove("hidden"); }
+  if(f.adhan_id){ $("lnkDriveAdhan").href="https://drive.google.com/drive/folders/"+f.adhan_id; $("lnkDriveAdhan").classList.remove("hidden"); }
+  if(f.local_id){ $("lnkDriveLocal").href="https://drive.google.com/drive/folders/"+f.local_id; $("lnkDriveLocal").classList.remove("hidden"); }
+  renderMediaFileList("voFilesList", m.voiceovers, false);
+  renderMediaFileList("adhanFilesList", m.adhan, false);
+  renderMediaFileList("locFilesList", m.local, true);
+}
+function saveMediaSettings(kind){
+  var obj = kind==="vo"
+    ? { voiceover_enabled:$("voEnabled").checked, voiceover_interval_minutes:$("voInterval").value, voiceover_start_time:$("voStart").value, voiceover_end_time:$("voEnd").value }
+    : { adhan_mode:$("setAdhanMode").value, adhan_anghami_url:$("setAdhanUrl").value.trim() };
+  rpc("appSaveMediaSettings",[STATE.user.username, STATE.pin, obj], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل الحفظ"); return; }
+    toast("تم الحفظ لكل الفروع!"); refreshAll(false);
+  });
+}
+function uploadSelectedFiles(cat, inpId, plName){
+  var inp = $(inpId); var files = inp && inp.files ? Array.from(inp.files) : [];
+  if(!files.length){ toast("اختر ملف MP3 أولاً"); return; }
+  var idx = 0;
+  function next(){
+    if(idx >= files.length){ inp.value=""; toast("تم الرفع! سينزل في كل الفروع خلال دقيقة"); refreshAll(false); return; }
+    var f = files[idx++];
+    if(f.size > 18*1024*1024){ toast("الملف "+f.name+" أكبر من 18MB، ارفعه من فولدر Drive مباشرة"); next(); return; }
+    toast("جاري رفع "+f.name+" ("+idx+"/"+files.length+")...");
+    var r = new FileReader();
+    r.onload = function(){
+      rpc("appUploadMedia",[STATE.user.username, STATE.pin, {category:cat, playlistName:(plName||"").trim(), fileName:f.name, mimeType:f.type||"audio/mpeg", base64Data:r.result}], function(res){
+        if(!res||!res.ok){ toast((res&&res.error)||"فشل رفع "+f.name); }
+        next();
+      });
+    };
+    r.readAsDataURL(f);
+  }
+  next();
+}
+function deleteMediaFile(id, name){
+  if(!confirm("حذف "+name+" من Drive وكل الفروع؟")) return;
+  rpc("appDeleteMedia",[STATE.user.username, STATE.pin, id], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"فشل الحذف"); return; }
+    toast("تم حذف "+name+" (سيتمسح من كل الفروع تلقائياً)"); refreshAll(false);
+  });
 }
 function removeSchedRow(btn){ btn.closest(".card").remove(); }
 function saveSchedule(){
@@ -412,7 +578,7 @@ function changeOwnPin(){
     $("ownNewPin").value=""; toast("تم تغيير كودك الشخصي فقط بنجاح!");
   });
 }
-var PERM_LABELS = {can_volume:"تعديل الصوت", can_skip:"تخطي الأغنية", can_play_pause:"تشغيل/إيقاف", can_broadcast_song:"تشغيل أغنية مؤقتة", can_edit_schedule:"تعديل الجدول", can_edit_global:"الإعدادات العامة", can_lock_control:"فتح/قفل الشاشة"};
+var PERM_LABELS = {can_volume:"تعديل الصوت", can_skip:"تخطي الأغنية", can_play_pause:"تشغيل/إيقاف", can_broadcast_song:"تشغيل أغنية مؤقتة", can_edit_schedule:"تعديل الجدول", can_edit_global:"الإعدادات العامة", can_lock_control:"فتح/قفل الشاشة", can_manage_media:"إدارة الصوتيات (MP3)"};
 function renderUsers(){
   if(!STATE.user || STATE.user.role!=="ADMIN") return;
   var us = (STATE.data && STATE.data.users) || [];
