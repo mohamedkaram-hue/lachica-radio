@@ -150,6 +150,15 @@ input:focus{border-color:var(--accent);}
         <div style="flex:1;"><label class="muted">من الساعة</label><input id="voStart" type="time" value="09:00"></div>
         <div style="flex:1;"><label class="muted">إلى الساعة</label><input id="voEnd" type="time" value="23:59"></div>
       </div>
+      <label class="muted" style="display:block;margin-top:10px;">وضع تشغيل الـ Voiceover:</label>
+      <select id="voMode" onchange="toggleVoUrlBox()">
+        <option value="mp3">🔊 تشغيل ملفات MP3 من الجهاز (ينزل تلقائياً)</option>
+        <option value="anghami">🎵 تشغيل رابط أنغامي في وقت الإعلان</option>
+      </select>
+      <div id="voAnghamiBox" class="hidden" style="margin-top:8px;">
+        <label class="muted">رابط الصوت / الإعلان على أنغامي:</label>
+        <input id="voAnghamiUrl" placeholder="https://open.anghami.com/...">
+      </div>
       <div class="row" style="margin-top:10px;">
         <button id="btnSaveVo" class="btn btn-ok" style="flex:1;" onclick="saveMediaSettings('vo')">💾 حفظ إعدادات Voiceover</button>
         <button id="btnPlayVoAll" class="btn btn-warn" onclick="broadcastAll('play_voiceover_all')">📢 إذاعة الآن للكل</button>
@@ -378,7 +387,7 @@ function applySafeTop(){
 }
 function enterApp(){
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("tabBar").classList.remove("hidden");
-  $("userBadge").textContent = STATE.user.username + " (" + (STATE.user.role==="ADMIN"?"مدير":"مشرف") + ") • v3";
+  $("userBadge").textContent = STATE.user.username + " (" + (STATE.user.role==="ADMIN"?"مدير":"مشرف") + ") • v4";
   applySafeTop(); applyRoleVisibility(); loadPrefs(); refreshAll(true);
   clearInterval(STATE.pollTimer); STATE.pollTimer = setInterval(function(){ refreshAll(false); }, 15000);
 }
@@ -525,6 +534,7 @@ function addScheduleRow(){
   $("scheduleRows").appendChild(div);
 }
 function fmtSize(sz){ return sz > 1048576 ? (sz/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(sz/1024))+" KB"; }
+function toggleVoUrlBox(){ $("voAnghamiBox").classList.toggle("hidden", $("voMode").value!=="anghami"); }
 function toggleAdhanUrlBox(){ $("adhanAnghamiBox").classList.toggle("hidden", $("setAdhanMode").value!=="anghami"); }
 function renderMediaFileList(elId, items, showPlaylistTag){
   var canM = hasPerm("can_manage_media");
@@ -544,6 +554,9 @@ function renderMedia(){
   var m = (STATE.data && STATE.data.media) || {drive_ready:false,folders:{},voiceovers:[],adhan:[],local:[]};
   var ro = !hasPerm("can_manage_media");
   $("voEnabled").checked = s.voiceover_enabled !== false; $("voEnabled").disabled = ro;
+  $("voMode").value = s.voiceover_mode || "mp3"; $("voMode").disabled = ro;
+  $("voAnghamiUrl").value = s.voiceover_anghami_url || ""; $("voAnghamiUrl").disabled = ro;
+  toggleVoUrlBox();
   $("voInterval").value = s.voiceover_interval_minutes || 45; $("voInterval").disabled = ro;
   $("voStart").value = s.voiceover_start_time || "09:00"; $("voStart").disabled = ro;
   $("voEnd").value = s.voiceover_end_time || "23:59"; $("voEnd").disabled = ro;
@@ -562,7 +575,7 @@ function renderMedia(){
 }
 function saveMediaSettings(kind){
   var obj = kind==="vo"
-    ? { voiceover_enabled:$("voEnabled").checked, voiceover_interval_minutes:$("voInterval").value, voiceover_start_time:$("voStart").value, voiceover_end_time:$("voEnd").value }
+    ? { voiceover_enabled:$("voEnabled").checked, voiceover_mode:$("voMode").value, voiceover_anghami_url:$("voAnghamiUrl").value.trim(), voiceover_interval_minutes:$("voInterval").value, voiceover_start_time:$("voStart").value, voiceover_end_time:$("voEnd").value }
     : { adhan_mode:$("setAdhanMode").value, adhan_anghami_url:$("setAdhanUrl").value.trim() };
   rpc("appSaveMediaSettings",[STATE.user.username, STATE.pin, obj], function(res){
     if(!res||!res.ok){ toast((res&&res.error)||"فشل الحفظ"); return; }
