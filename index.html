@@ -17,11 +17,13 @@
 html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--txt);overflow-x:hidden;}
 body.has-bg{background-size:cover;background-position:center;background-attachment:fixed;}
 .bg-overlay{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at top right,rgba(139,92,246,0.22),transparent 45%),radial-gradient(circle at bottom left,rgba(236,72,153,0.14),transparent 45%),linear-gradient(160deg,var(--bg),var(--bg2));}
-body.has-bg .bg-overlay{background:rgba(9,11,16,0.68);backdrop-filter:blur(4px);}
+body.has-bg .bg-overlay{background:rgba(9,11,16,0.22);backdrop-filter:none;}
+body.has-bg .tabbar{background:rgba(12,15,24,0.68);}
+.bg-photo{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none;}
 .hidden{display:none!important;}
-.container{max-width:680px;margin:0 auto;padding:14px 14px 96px;}
-.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(var(--glass-blur));box-shadow:0 8px 24px rgba(0,0,0,0.28);}
-.login-wrap{min-height:92vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.container{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(96px + env(safe-area-inset-bottom, 0px));}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));box-shadow:0 8px 24px rgba(0,0,0,0.28);}
+.login-wrap{min-height:92vh;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;}
 .login-box{width:100%;max-width:380px;text-align:center;padding:26px 20px;}
 .logo-badge{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;padding:3px;border:1px solid rgba(255,255,255,0.25);box-shadow:0 8px 24px rgba(139,92,246,0.4);}
 .logo-badge img{width:100%;height:100%;object-fit:contain;display:block;}
@@ -55,7 +57,7 @@ input:focus{border-color:var(--accent);}
 .switch-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
 .switch-row:last-child{border-bottom:none;}
 .theme-dot{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid #fff;}
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:12px;background:#1e293b;border:1px solid var(--accent);color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,0.45);}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:12px;background:#1e293b;border:1px solid var(--accent);color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,0.45);}
 .modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;padding:16px;}
 .modal{width:100%;max-width:420px;max-height:85vh;overflow-y:auto;}
 .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
@@ -64,6 +66,7 @@ input:focus{border-color:var(--accent);}
 </style>
 </head>
 <body>
+<div id="bgLayer" class="bg-photo"></div>
 <div class="bg-overlay"></div>
 <div id="toast" class="toast hidden"></div>
 <!-- LOGIN VIEW -->
@@ -225,7 +228,8 @@ input:focus{border-color:var(--accent);}
         <button class="btn btn-sec btn-sm" onclick="clearBg()">مسح</button>
       </div>
       <div style="margin-top:10px;"><label class="muted">أو اختر صورة من الموبايل: <input type="file" accept="image/*" onchange="pickBgFile(this)" style="margin-top:4px;"></label></div>
-      <div class="switch-row" style="margin-top:8px;"><span>إظهار كارت الملخص العلوي</span><input id="togWSummary" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
+      <div class="switch-row" style="margin-top:8px;"><span>شفافية القوائم فوق الخلفية</span><input id="bgOpacity" type="range" min="12" max="85" value="36" oninput="setCardOpacity(this.value)" style="width:140px;margin:0;"></div>
+      <div class="switch-row"><span>إظهار كارت الملخص العلوي</span><input id="togWSummary" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
       <div class="switch-row"><span>إظهار كارت الأغنية المؤقتة للكل</span><input id="togWBroadcast" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
     </div>
     <div class="card">
@@ -301,7 +305,20 @@ function loadPrefs(){
     var th = JSON.parse(lsGet("lachica_theme")||"null");
     if(th){ document.documentElement.style.setProperty("--bg",th.b1); document.documentElement.style.setProperty("--bg2",th.b2); document.documentElement.style.setProperty("--accent",th.ac); }
     var bg = lsGet("lachica_bg")||"";
-    if(bg){ document.body.style.backgroundImage="url('" + bg.replace(/'/g,"") + "')"; document.body.classList.add("has-bg"); $("bgUrlInput").value=bg.indexOf("data:")===0?"":bg; }
+    var op = parseInt(lsGet("lachica_opacity")||"36",10); if(isNaN(op)) op=36;
+    if($("bgOpacity")) $("bgOpacity").value = op;
+    if(bg){
+      $("bgLayer").style.backgroundImage = "url('" + bg.replace(/'/g,"") + "')";
+      document.body.classList.add("has-bg");
+      document.documentElement.style.setProperty("--card", "rgba(14,18,30," + (op/100).toFixed(2) + ")");
+      document.documentElement.style.setProperty("--glass-blur", "8px");
+      $("bgUrlInput").value = bg.indexOf("data:")===0 ? "" : bg;
+    } else {
+      $("bgLayer").style.backgroundImage = "";
+      document.body.classList.remove("has-bg");
+      document.documentElement.style.setProperty("--card", "rgba(22,27,40,0.88)");
+      document.documentElement.style.setProperty("--glass-blur", "14px");
+    }
     var ui = JSON.parse(lsGet("lachica_ui")||"null") || {sum:true,bcast:true};
     $("togWSummary").checked = ui.sum !== false; $("togWBroadcast").checked = ui.bcast !== false;
     $("wSummary").classList.toggle("hidden", ui.sum === false);
@@ -309,9 +326,28 @@ function loadPrefs(){
   } catch(e){}
 }
 function setTheme(b1,b2,ac){ lsSet("lachica_theme",JSON.stringify({b1:b1,b2:b2,ac:ac})); loadPrefs(); toast("تم تغيير الثيم"); }
+function setCardOpacity(val){ lsSet("lachica_opacity", String(val)); loadPrefs(); }
 function applyBgUrl(){ var u=$("bgUrlInput").value.trim(); if(!u)return; lsSet("lachica_bg",u); loadPrefs(); toast("تم تطبيق الخلفية"); }
-function clearBg(){ lsDel("lachica_bg"); document.body.style.backgroundImage=""; document.body.classList.remove("has-bg"); $("bgUrlInput").value=""; toast("تم إزالة الخلفية"); }
-function pickBgFile(inp){ var f=inp.files && inp.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){ try{ lsSet("lachica_bg",r.result); loadPrefs(); toast("تم حفظ الصورة"); }catch(e){ toast("الصورة كبيرة جداً"); } }; r.readAsDataURL(f); }
+function clearBg(){ lsDel("lachica_bg"); $("bgUrlInput").value=""; loadPrefs(); toast("تم إزالة الخلفية"); }
+function pickBgFile(inp){
+  var f=inp.files && inp.files[0]; if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      try {
+        var maxSide=1200, w=img.width, h=img.height;
+        if(w>maxSide || h>maxSide){ if(w>=h){ h=Math.round(h*maxSide/w); w=maxSide; } else { w=Math.round(w*maxSide/h); h=maxSide; } }
+        var c=document.createElement("canvas"); c.width=w; c.height=h;
+        c.getContext("2d").drawImage(img,0,0,w,h);
+        var compressed=c.toDataURL("image/jpeg",0.78);
+        lsSet("lachica_bg",compressed); loadPrefs(); toast("تم حفظ الخلفية الشفافة");
+      } catch(e){ try{ lsSet("lachica_bg",r.result); loadPrefs(); toast("تم حفظ الصورة"); }catch(e2){ toast("الصورة كبيرة جداً"); } }
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
 function saveUiPrefs(){ lsSet("lachica_ui", JSON.stringify({sum:$("togWSummary").checked, bcast:$("togWBroadcast").checked})); loadPrefs(); }
 function doLogin(){
   var u=$("loginUser").value.trim(), p=$("loginPin").value.trim();
@@ -625,6 +661,12 @@ function openModal(h){ $("modalBox").innerHTML=h; $("modalBg").classList.remove(
 function closeModal(){ $("modalBg").classList.add("hidden"); }
 (function init(){
   loadPrefs();
+  try {
+    if(window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches){
+      var pt = parseFloat(getComputedStyle($("appView")).paddingTop) || 0;
+      if(pt < 48) $("appView").style.paddingTop = "58px";
+    }
+  } catch(e){}
   try {
     var saved = JSON.parse(lsGet("lachica_auth")||"null");
     if(saved && saved.u && saved.p){ $("loginUser").value=saved.u; $("loginPin").value=saved.p; doLogin(); }
