@@ -110,6 +110,7 @@ input:focus{border-color:var(--accent);}
         <button id="btnPauseAll" class="btn btn-warn btn-sm" onclick="broadcastAll('pause_all')">⏸ إيقاف الكل</button>
         <button id="btnResumeAll" class="btn btn-ok btn-sm" onclick="broadcastAll('resume_all')">▶ تشغيل الكل</button>
         <button id="btnSkipAll" class="btn btn-sec btn-sm" onclick="broadcastAll('skip_all')">⏭ Skip للكل</button>
+        <button id="btnRestartAll" class="btn btn-bad btn-sm" onclick="confirmRestartAll()">🔄 ريستارت للكل</button>
       </div>
     </div>
     <div id="wBroadcast" class="card">
@@ -396,6 +397,7 @@ function applyRoleVisibility(){
   $("wBroadcast").classList.toggle("hidden", !hasPerm("can_broadcast_song") || ui.bcast===false);
   $("btnPauseAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
   $("btnResumeAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
+  $("btnRestartAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
   $("btnSkipAll").classList.toggle("hidden", !hasPerm("can_skip"));
   $("btnAddSlot").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSched").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
@@ -464,10 +466,13 @@ function renderBranches(){
     if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
     if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">🎵 أغنية</button>";
     if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?"🔒 قفل":"🔓 فتح")+"</button>";
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">🔄 ريستارت</button>";
     html += "</div></div>";
   });
   $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
 }
+function confirmRestartBranch(name){ if(confirm("إعادة تشغيل برنامج الراديو في فرع "+name+" الآن؟")) branchCmd(name, {action:"restart"}); }
+function confirmRestartAll(){ if(confirm("هل تريد إعادة تشغيل برنامج الراديو في كل الفروع الآن؟")) broadcastAll("restart_all"); }
 function branchVol(name, vol){ branchCmd(name, {action:"set_volume", volume:vol}); }
 function branchCmd(name, cmd){
   rpc("appBranchCommand",[STATE.user.username, STATE.pin, name, cmd], function(res){
