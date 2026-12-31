@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Lachica Radio">
 <meta name="theme-color" content="#090b10">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -17,11 +17,14 @@
 html,body{margin:0;padding:0;min-height:100vh;background:var(--bg);color:var(--txt);overflow-x:hidden;}
 body.has-bg{background-size:cover;background-position:center;background-attachment:fixed;}
 .bg-overlay{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at top right,rgba(139,92,246,0.22),transparent 45%),radial-gradient(circle at bottom left,rgba(236,72,153,0.14),transparent 45%),linear-gradient(160deg,var(--bg),var(--bg2));}
-body.has-bg .bg-overlay{background:rgba(9,11,16,0.22);backdrop-filter:none;}
-body.has-bg .tabbar{background:rgba(12,15,24,0.68);}
+body.has-bg .bg-overlay{background:rgba(0,0,0,0.06);backdrop-filter:none;}
+body.has-bg .tabbar{background:rgba(12,15,24,0.58);backdrop-filter:blur(6px);}
+body.has-bg .card{text-shadow:0 1px 3px rgba(0,0,0,0.9);border-color:rgba(255,255,255,0.22);}
+body.has-bg .track-box{background:rgba(0,0,0,0.18);}
 .bg-photo{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center;background-repeat:no-repeat;pointer-events:none;}
 .hidden{display:none!important;}
-.container{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top, 0px)) 14px calc(96px + env(safe-area-inset-bottom, 0px));}
+.container{max-width:680px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top, 0px)) 14px calc(96px + env(safe-area-inset-bottom, 0px));}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:16px;background:rgba(12,16,28,0.74);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
 .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px;backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));box-shadow:0 8px 24px rgba(0,0,0,0.28);}
 .login-wrap{min-height:92vh;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top, 0px)) 20px 20px;}
 .login-box{width:100%;max-width:380px;text-align:center;padding:26px 20px;}
@@ -38,7 +41,6 @@ input:focus{border-color:var(--accent);}
 .btn-bad{background:linear-gradient(135deg,#dc2626,#ef4444);}
 .btn-warn{background:linear-gradient(135deg,#d97706,#f59e0b);color:#111;}
 .btn-sm{padding:7px 10px;font-size:12px;border-radius:10px;}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:4px 2px;}
 .pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,0.08);border:1px solid var(--border);}
 .pill-ok{background:rgba(16,185,129,0.16);color:#34d399;border-color:rgba(16,185,129,0.35);}
 .pill-bad{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.35);}
@@ -228,7 +230,7 @@ input:focus{border-color:var(--accent);}
         <button class="btn btn-sec btn-sm" onclick="clearBg()">مسح</button>
       </div>
       <div style="margin-top:10px;"><label class="muted">أو اختر صورة من الموبايل: <input type="file" accept="image/*" onchange="pickBgFile(this)" style="margin-top:4px;"></label></div>
-      <div class="switch-row" style="margin-top:8px;"><span>شفافية القوائم فوق الخلفية</span><input id="bgOpacity" type="range" min="12" max="85" value="36" oninput="setCardOpacity(this.value)" style="width:140px;margin:0;"></div>
+      <div class="switch-row" style="margin-top:8px;"><span>شفافية القوائم (<span id="bgOpVal">20%</span>)</span><input id="bgOpacity" type="range" min="0" max="80" value="20" oninput="setCardOpacity(this.value)" style="width:140px;margin:0;"></div>
       <div class="switch-row"><span>إظهار كارت الملخص العلوي</span><input id="togWSummary" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
       <div class="switch-row"><span>إظهار كارت الأغنية المؤقتة للكل</span><input id="togWBroadcast" type="checkbox" style="width:20px;height:20px;" onchange="saveUiPrefs()"></div>
     </div>
@@ -305,13 +307,15 @@ function loadPrefs(){
     var th = JSON.parse(lsGet("lachica_theme")||"null");
     if(th){ document.documentElement.style.setProperty("--bg",th.b1); document.documentElement.style.setProperty("--bg2",th.b2); document.documentElement.style.setProperty("--accent",th.ac); }
     var bg = lsGet("lachica_bg")||"";
-    var op = parseInt(lsGet("lachica_opacity")||"36",10); if(isNaN(op)) op=36;
+    var op = parseInt(lsGet("lachica_opacity")||"20",10); if(isNaN(op)) op=20;
+    if(op === 36 && !lsGet("lachica_opacity_v2")){ op=20; lsSet("lachica_opacity","20"); lsSet("lachica_opacity_v2","1"); }
     if($("bgOpacity")) $("bgOpacity").value = op;
+    if($("bgOpVal")) $("bgOpVal").textContent = op + "%";
     if(bg){
       $("bgLayer").style.backgroundImage = "url('" + bg.replace(/'/g,"") + "')";
       document.body.classList.add("has-bg");
-      document.documentElement.style.setProperty("--card", "rgba(14,18,30," + (op/100).toFixed(2) + ")");
-      document.documentElement.style.setProperty("--glass-blur", "8px");
+      document.documentElement.style.setProperty("--card", "rgba(10,14,26," + (op/100).toFixed(2) + ")");
+      document.documentElement.style.setProperty("--glass-blur", "0px");
       $("bgUrlInput").value = bg.indexOf("data:")===0 ? "" : bg;
     } else {
       $("bgLayer").style.backgroundImage = "";
@@ -360,10 +364,22 @@ function doLogin(){
   });
 }
 function doLogout(){ lsDel("lachica_auth"); clearInterval(STATE.pollTimer); STATE.user=null; STATE.pin=""; $("appView").classList.add("hidden"); $("tabBar").classList.add("hidden"); $("loginView").classList.remove("hidden"); }
+function applySafeTop(){
+  try {
+    var isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent||"");
+    var isStandalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    if(isStandalone || (isIos && window.screen && (window.screen.height - window.innerHeight) < 95)){
+      var pt = parseFloat(getComputedStyle($("appView")).paddingTop) || 0;
+      if(pt < 72) $("appView").style.paddingTop = "76px";
+      var lpt = parseFloat(getComputedStyle($("loginView")).paddingTop) || 0;
+      if(lpt < 72) $("loginView").style.paddingTop = "76px";
+    }
+  } catch(e){}
+}
 function enterApp(){
   $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("tabBar").classList.remove("hidden");
-  $("userBadge").textContent = STATE.user.username + " (" + (STATE.user.role==="ADMIN"?"مدير":"مشرف") + ")";
-  applyRoleVisibility(); loadPrefs(); refreshAll(true);
+  $("userBadge").textContent = STATE.user.username + " (" + (STATE.user.role==="ADMIN"?"مدير":"مشرف") + ") • v2";
+  applySafeTop(); applyRoleVisibility(); loadPrefs(); refreshAll(true);
   clearInterval(STATE.pollTimer); STATE.pollTimer = setInterval(function(){ refreshAll(false); }, 15000);
 }
 function applyRoleVisibility(){
@@ -660,13 +676,7 @@ function submitAddUser(){
 function openModal(h){ $("modalBox").innerHTML=h; $("modalBg").classList.remove("hidden"); }
 function closeModal(){ $("modalBg").classList.add("hidden"); }
 (function init(){
-  loadPrefs();
-  try {
-    if(window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches){
-      var pt = parseFloat(getComputedStyle($("appView")).paddingTop) || 0;
-      if(pt < 48) $("appView").style.paddingTop = "58px";
-    }
-  } catch(e){}
+  loadPrefs(); applySafeTop();
   try {
     var saved = JSON.parse(lsGet("lachica_auth")||"null");
     if(saved && saved.u && saved.p){ $("loginUser").value=saved.u; $("loginPin").value=saved.p; doLogin(); }
