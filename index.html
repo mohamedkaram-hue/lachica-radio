@@ -45,10 +45,13 @@ input:focus{border-color:var(--accent);}
 .pill-ok{background:rgba(16,185,129,0.16);color:#34d399;border-color:rgba(16,185,129,0.35);}
 .pill-bad{background:rgba(239,68,68,0.16);color:#f87171;border-color:rgba(239,68,68,0.35);}
 .pill-warn{background:rgba(245,158,11,0.18);color:#fbbf24;border-color:rgba(245,158,11,0.35);}
+.pill-info{background:rgba(139,92,246,0.2);color:#c4b5fd;border-color:rgba(139,92,246,0.4);}
+.pill-muted{background:rgba(148,163,184,0.16);color:#cbd5e1;border-color:rgba(148,163,184,0.3);}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .between{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 .branch-card{border-right:4px solid var(--ok);}
-.branch-card.off{border-right-color:var(--bad);opacity:0.86;}
+.branch-card.warn{border-right-color:var(--warn);}
+.branch-card.off{border-right-color:var(--bad);opacity:0.9;}
 .branch-title{font-size:16px;font-weight:800;}
 .track-box{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.28);font-size:12.5px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .vol-bar{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);padding:6px 8px;border-radius:10px;}
@@ -103,7 +106,7 @@ input:focus{border-color:var(--accent);}
   <div id="tabBranches">
     <div id="wSummary" class="card">
       <div class="between">
-        <div><span id="onlinePill" class="pill pill-ok">0 / 0 Online</span> <span id="slotPill" class="pill">--</span></div>
+        <div class="row" style="gap:6px;"><span id="onlinePill" class="pill pill-ok">0 / 0 Online</span> <span id="playingPill" class="pill pill-ok">🔊 0 / 0 شغّال</span> <span id="slotPill" class="pill">--</span></div>
         <span id="srvTime" class="muted">--</span>
       </div>
       <div id="globalActionsRow" class="row" style="margin-top:10px;">
@@ -428,11 +431,27 @@ function refreshAll(showToast){
     if(showToast) toast("تم التحديث");
   });
 }
+function getAudioBadge(b){
+  if(!b.online) return {cls:"pill-bad", text:"🔴 غير متصل", borderCls:"off", playing:false};
+  var c = b.control || {};
+  var st = (b.status || "").toString().trim().toUpperCase();
+  if(st.indexOf("ADHAN")!==-1 || st.indexOf("PRAYER")!==-1) return {cls:"pill-warn", text:"🕌 متوقف للأذان", borderCls:"warn", playing:false};
+  if(st==="PAUSED BY ADMIN" || c.paused_override) return {cls:"pill-warn", text:"⏸ متوقف من التطبيق", borderCls:"warn", playing:false};
+  if(st==="PLAYING VOICEOVER") return {cls:"pill-info", text:"🎙️ يذيع العرض الآن", borderCls:"", playing:true};
+  if(st.indexOf("STANDBY")!==-1 || st.indexOf("OUTSIDE")!==-1) return {cls:"pill-muted", text:"🌙 خارج المواعيد", borderCls:"warn", playing:false};
+  if(st==="STARTING" || st.indexOf("SWITCHING")!==-1 || st==="RELAUNCHING") return {cls:"pill-info", text:"⏳ جاري التشغيل...", borderCls:"warn", playing:false};
+  if(st.indexOf("MUTED")!==-1) return {cls:"pill-bad", text:"🔇 الصوت مكتوم", borderCls:"off", playing:false};
+  if(st.indexOf("STOPPED")!==-1 || st.indexOf("ERROR")!==-1 || st==="" || st==="-") return {cls:"pill-bad", text:"⚠️ الأغنية واقفة / مشكلة", borderCls:"off", playing:false};
+  return {cls:"pill-ok", text:"🔊 شغّال فعلاً", borderCls:"", playing:true};
+}
 function renderSummary(){
   var d=STATE.data; if(!d) return;
   var bs=d.branches||[], onl=bs.filter(function(b){return b.online;}).length;
+  var playCnt=bs.filter(function(b){return getAudioBadge(b).playing;}).length;
   $("onlinePill").textContent = onl + " / " + bs.length + " Online";
   $("onlinePill").className = "pill " + (onl>0?"pill-ok":"pill-bad");
+  $("playingPill").textContent = (playCnt===onl && onl>0) ? ("🔊 "+playCnt+" / "+onl+" شغّال") : ("⚠️ "+playCnt+" / "+onl+" شغّال");
+  $("playingPill").className = "pill " + (onl===0?"pill-bad":(playCnt===onl?"pill-ok":"pill-warn"));
   var playingSlots = bs.map(function(b){return b.active_playlist;}).filter(function(x){return x && x!=="-";});
   $("slotPill").textContent = playingSlots[0] || "Schedule";
   $("srvTime").textContent = (d.server_time||"").slice(11);
@@ -448,9 +467,10 @@ function renderBranches(){
     var curVol = c.lock_local_volume && c.custom_volume!==null ? c.custom_volume : (parseInt(b.volume_pct,10)||gVol);
     var paused = !!c.paused_override;
     var unlocked = !!c.unlock_override;
+    var ab = getAudioBadge(b);
     var escName = b.branch_name.replace(/'/g,"\\'");
-    html += "<div class='card branch-card "+(b.online?"":"off")+"'>";
-    html += "<div class='between'><div><span class='branch-title'>"+b.branch_name+"</span> <span class='pill "+(b.online?"pill-ok":"pill-bad")+"'>"+(b.online?"🟢 Online":"🔴 Offline")+"</span></div><span class='pill'>"+(b.version||"-")+"</span></div>";
+    html += "<div class='card branch-card "+ab.borderCls+"'>";
+    html += "<div class='between'><div class='row' style='gap:6px;'><span class='branch-title'>"+b.branch_name+"</span> <span class='pill "+(b.online?"pill-ok":"pill-bad")+"'>"+(b.online?"🟢 Online":"🔴 Offline")+"</span> <span class='pill "+ab.cls+"'>"+ab.text+"</span></div><span class='pill'>"+(b.version||"-")+"</span></div>";
     html += "<div class='muted' style='margin-top:4px;'>القائمة: <b>"+b.active_playlist+"</b> • آخر ظهور: "+b.last_seen+(paused?" • <span style='color:#fbbf24'>متوقف يدوياً</span>":"")+"</div>";
     html += "<div class='track-box'><span>🎵 "+(b.current_track||"—")+"</span><span>🔊 "+(b.volume_pct||curVol+"%")+(c.lock_local_volume?" (مثبّت "+curVol+"%)":"")+"</span></div>";
     html += "<div class='row'>";
@@ -465,11 +485,31 @@ function renderBranches(){
     if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick=\"branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})\">"+(paused?"▶ تشغيل":"⏸ إيقاف")+"</button>";
     if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
     if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">🎵 أغنية</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">🎙️ العرض</button>";
+    html += "<button class='btn btn-sec btn-sm' onclick=\"checkBranchAudio('"+escName+"')\">🎧 فحص التشغيل</button>";
     if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?"🔒 قفل":"🔓 فتح")+"</button>";
     if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">🔄 ريستارت</button>";
     html += "</div></div>";
   });
   $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
+}
+function checkBranchAudio(name){
+  toast("جاري فحص حالة التشغيل في " + name + "...");
+  rpc("appBranchCommand",[STATE.user.username, STATE.pin, name, {action:"check_audio"}], function(res){
+    if(!res||!res.ok){ toast((res&&res.error)||"تعذر إرسال الفحص"); return; }
+    setTimeout(function(){
+      rpc("appGetDashboard",[STATE.user.username, STATE.pin], function(d){
+        if(d && d.ok){
+          STATE.user=d.user; STATE.data=d; applyRoleVisibility(); renderSummary(); renderBranches();
+          var target=(d.branches||[]).filter(function(x){return x.branch_name===name;})[0];
+          if(target){
+            var info=getAudioBadge(target);
+            toast(name + ": " + info.text + (target.current_track?" ("+target.current_track+")":""));
+          }
+        }
+      });
+    }, 4500);
+  });
 }
 function confirmRestartBranch(name){ if(confirm("إعادة تشغيل برنامج الراديو في فرع "+name+" الآن؟")) branchCmd(name, {action:"restart"}); }
 function confirmRestartAll(){ if(confirm("هل تريد إعادة تشغيل برنامج الراديو في كل الفروع الآن؟")) broadcastAll("restart_all"); }
