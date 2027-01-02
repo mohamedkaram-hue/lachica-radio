@@ -282,7 +282,7 @@ input:focus{border-color:var(--accent);}
   <button class="tabbtn" data-tab="Schedule" onclick="switchTab('Schedule',this)"><span class="ico">📅</span><span class="tlbl">الجدول</span></button>
   <button class="tabbtn" data-tab="Media" onclick="switchTab('Media',this)"><span class="ico">🎙️</span><span class="tlbl">الصوتيات</span></button>
   <button class="tabbtn" data-tab="Settings" onclick="switchTab('Settings',this)"><span class="ico">⚙️</span><span class="tlbl">الإعدادات</span></button>
-  <button class="tabbtn" data-tab="History" onclick="switchTab('History',this)"><span class="ico">📜</span><span class="tlbl">السجل</span></button>
+  <button id="tabBtnHistory" class="tabbtn hidden" data-tab="History" onclick="switchTab('History',this)"><span class="ico">📜</span><span class="tlbl">السجل</span></button>
   <button class="tabbtn" data-tab="Account" onclick="switchTab('Account',this)"><span class="ico">🎨</span><span class="tlbl">المظهر</span></button>
 </div>
 <!-- MODAL -->
@@ -528,7 +528,7 @@ function applyRoleVisibility(){
   $("wBroadcast").classList.toggle("hidden", !allB || !hasPerm("can_broadcast_song") || ui.bcast===false);
   $("btnPauseAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
   $("btnResumeAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
-  $("btnRestartAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
+  $("btnRestartAll").classList.toggle("hidden", !allB || !hasPerm("can_restart"));
   $("btnSkipAll").classList.toggle("hidden", !allB || !hasPerm("can_skip"));
   $("btnAddSlot").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSched").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
@@ -541,6 +541,8 @@ function applyRoleVisibility(){
   $("adhanUploadBox").classList.toggle("hidden", !canM);
   $("localUploadBox").classList.toggle("hidden", !canM);
   $("adminUsersCard").classList.toggle("hidden", STATE.user.role!=="ADMIN");
+  if($("tabBtnHistory")) $("tabBtnHistory").classList.toggle("hidden", STATE.user.role!=="ADMIN");
+  if(STATE.activeTab==="History" && STATE.user.role!=="ADMIN") switchTab("Branches", document.querySelector(".tabbtn[data-tab='Branches']"));
 }
 function switchTab(name, btn){
   STATE.activeTab = name;
@@ -617,6 +619,7 @@ function renderSummary(){
 }
 function renderHistory(){
   var el = $("historyList"); if(!el || !STATE.data) return;
+  if(!STATE.user || STATE.user.role!=="ADMIN"){ el.innerHTML = ""; return; }
   var list = STATE.data.history || [];
   if(!list.length){ el.innerHTML = "<div class='muted'>"+tr("noHist")+"</div>"; return; }
   var AR_ACT = { pause:"⏸ إيقاف فرع", resume:"▶ تشغيل فرع", skip:"⏭ تخطي أغنية", play_song:"🎵 أغنية مؤقتة", play_voiceover:"🎙️ تشغيل العرض", set_volume:"🔊 تغيير الصوت", use_global_volume:"🔊 صوت عام", unlock_screen:"🔓 فتح شاشة الكاشير", lock_screen:"🔒 قفل شاشة الكاشير", restart:"🔄 ريستارت", reload:"↻ إعادة تحميل", set_playlist:"📋 تبديل قائمة", pause_all:"⏸ إيقاف الكل", resume_all:"▶ تشغيل الكل", skip_all:"⏭ Skip للكل", restart_all:"🔄 ريستارت للكل", play_song_all:"🎵 أغنية للكل", play_voiceover_all:"🎙️ إذاعة العرض للكل", save_schedule:"📅 تعديل الجدول", save_settings:"⚙️ تعديل الإعدادات", save_media_settings:"🎙️ إعدادات الصوتيات", upload_media:"⬆ رفع ملف", delete_media:"🗑 حذف ملف", add_user:"➕ إضافة مستخدم", disable_user:"🚫 تعطيل مستخدم", enable_user:"✅ تفعيل مستخدم", reset_pin:"🔑 إعادة ضبط PIN", update_perms:"🛡 تعديل صلاحيات", delete_user:"🗑 حذف مستخدم", change_own_pin:"🔐 تغيير PIN" };
@@ -663,7 +666,7 @@ function renderBranches(){
     if(hasPerm("can_play_voiceover")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">"+tr("btnVo")+"</button>";
     html += "<button class='btn btn-sec btn-sm' onclick=\"checkBranchAudio('"+escName+"')\">"+tr("btnProbe")+"</button>";
     if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?tr("btnLock"):tr("btnUnlock"))+"</button>";
-    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">"+tr("btnRestart")+"</button>";
+    if(hasPerm("can_restart")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">"+tr("btnRestart")+"</button>";
     html += "</div></div>";
   });
   $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
@@ -902,7 +905,7 @@ function changeOwnPin(){
     $("ownNewPin").value=""; toast("تم تغيير كودك الشخصي فقط بنجاح!");
   });
 }
-function getPermLabels(){ return STATE.lang==="en" ? {can_volume:"Volume Control",can_skip:"Skip Track",can_play_pause:"Play / Pause",can_broadcast_song:"Play Song Now",can_play_voiceover:"Play Offers (Voiceover)",can_edit_schedule:"Edit Schedule",can_edit_global:"Global Settings",can_lock_control:"Lock / Unlock Screen",can_manage_media:"Manage Media (MP3)"} : {can_volume:"تعديل الصوت",can_skip:"تخطي الأغنية",can_play_pause:"تشغيل/إيقاف",can_broadcast_song:"تشغيل أغنية مؤقتة",can_play_voiceover:"تشغيل العروض (Voiceover)",can_edit_schedule:"تعديل الجدول",can_edit_global:"الإعدادات العامة",can_lock_control:"فتح/قفل الشاشة",can_manage_media:"إدارة الصوتيات (MP3)"}; }
+function getPermLabels(){ return STATE.lang==="en" ? {can_volume:"Volume Control",can_skip:"Skip Track",can_play_pause:"Play / Pause",can_restart:"Restart Branch",can_broadcast_song:"Play Song Now",can_play_voiceover:"Play Offers (Voiceover)",can_edit_schedule:"Edit Schedule",can_edit_global:"Global Settings",can_lock_control:"Lock / Unlock Screen",can_manage_media:"Manage Media (MP3)"} : {can_volume:"تعديل الصوت",can_skip:"تخطي الأغنية",can_play_pause:"تشغيل/إيقاف",can_restart:"ريستارت الفرع",can_broadcast_song:"تشغيل أغنية مؤقتة",can_play_voiceover:"تشغيل العروض (Voiceover)",can_edit_schedule:"تعديل الجدول",can_edit_global:"الإعدادات العامة",can_lock_control:"فتح/قفل الشاشة",can_manage_media:"إدارة الصوتيات (MP3)"}; }
 function renderUsers(){
   if(!STATE.user || STATE.user.role!=="ADMIN") return;
   var us = (STATE.data && STATE.data.users) || [];
