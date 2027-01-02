@@ -290,7 +290,7 @@ input:focus{border-color:var(--accent);}
   <div id="modalBox" class="card modal"></div>
 </div>
 <script>
-var STATE = { user:null, pin:"", data:null, pollTimer:null, activeTab:"Branches", dirty:{Schedule:false, Media:false, Settings:false}, reqSeq:0, saving:false, lang:"ar" };
+var STATE = { user:null, pin:"", data:null, pollTimer:null, activeTab:"Branches", dirty:{Schedule:false, Media:false, Settings:false}, reqSeq:0, saving:false, lang:"ar", offlineStreak:0, lastOnlineTs:0 };
 var I18N = {
   ar: {
     refresh:"↻ تحديث", logout:"خروج", langBtn:"EN", langCardBtn:"Switch to English",
@@ -519,17 +519,21 @@ function enterApp(){
   applySafeTop(); applyRoleVisibility(); loadPrefs(); refreshAll(true);
   clearInterval(STATE.pollTimer); STATE.pollTimer = setInterval(function(){ refreshAll(false); }, 15000);
 }
+function hasAllBranches(){ return STATE.user && (STATE.user.role==="ADMIN" || !STATE.user.perms || !Array.isArray(STATE.user.perms.allowed_branches) || STATE.user.perms.allowed_branches.indexOf("*")!==-1); }
+function getAllBranchNames(){ var bs=(STATE.data&&STATE.data.branches)||[]; if(bs.length) return bs.map(function(b){return b.branch_name;}); return ["El_Nakl","Miami","Moharam_Bek","High_Touch","Lagiteh","Saad_Zaghloul","El_Galaa","Smouha","New_Raml"]; }
 function applyRoleVisibility(){
   var ui = JSON.parse(lsGet("lachica_ui")||"null") || {sum:true,bcast:true};
-  $("wBroadcast").classList.toggle("hidden", !hasPerm("can_broadcast_song") || ui.bcast===false);
-  $("btnPauseAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
-  $("btnResumeAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
-  $("btnRestartAll").classList.toggle("hidden", !hasPerm("can_play_pause"));
-  $("btnSkipAll").classList.toggle("hidden", !hasPerm("can_skip"));
+  var allB = hasAllBranches();
+  $("globalActionsRow").classList.toggle("hidden", !allB);
+  $("wBroadcast").classList.toggle("hidden", !allB || !hasPerm("can_broadcast_song") || ui.bcast===false);
+  $("btnPauseAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
+  $("btnResumeAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
+  $("btnRestartAll").classList.toggle("hidden", !allB || !hasPerm("can_play_pause"));
+  $("btnSkipAll").classList.toggle("hidden", !allB || !hasPerm("can_skip"));
   $("btnAddSlot").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSched").classList.toggle("hidden", !hasPerm("can_edit_schedule"));
   $("btnSaveSet").classList.toggle("hidden", !hasPerm("can_edit_global"));
-  $("btnPlayVoAll").classList.toggle("hidden", !hasPerm("can_broadcast_song"));
+  $("btnPlayVoAll").classList.toggle("hidden", !allB || !hasPerm("can_play_voiceover"));
   var canM = hasPerm("can_manage_media");
   $("btnSaveVo").classList.toggle("hidden", !canM);
   $("btnSaveAdhan").classList.toggle("hidden", !canM);
@@ -561,6 +565,10 @@ function refreshAll(showToast, forceRender){
       if(res && (res.code==="AUTH_REVOKED" || res.code==="AUTH_INVALID")){ toast(res.error); doLogout(); }
       return;
     }
+    var prevOnline = (STATE.data && STATE.data.branches || []).filter(function(b){return b.online;}).length;
+    var newOnline = (res.branches || []).filter(function(b){return b.online;}).length;
+    if(newOnline > 0){ STATE.offlineStreak = 0; STATE.lastOnlineTs = Date.now(); }
+    else { STATE.offlineStreak++; if(!showToast && prevOnline > 0 && STATE.offlineStreak < 2 && (Date.now() - STATE.lastOnlineTs) < 90000 && STATE.data && Array.isArray(STATE.data.branches)) { res.branches = STATE.data.branches; } }
     STATE.user = res.user; STATE.data = res;
     applyRoleVisibility(); renderSummary(); renderBranches(); renderUsers(); renderHistory();
     if(forceRender || (STATE.activeTab!=="Schedule" && !STATE.dirty.Schedule)) renderSchedule();
@@ -652,7 +660,7 @@ function renderBranches(){
     if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick=\"branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})\">"+(paused?tr("btnResume"):tr("btnPause"))+"</button>";
     if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
     if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">"+tr("btnSong")+"</button>";
-    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">"+tr("btnVo")+"</button>";
+    if(hasPerm("can_play_voiceover")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">"+tr("btnVo")+"</button>";
     html += "<button class='btn btn-sec btn-sm' onclick=\"checkBranchAudio('"+escName+"')\">"+tr("btnProbe")+"</button>";
     if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?tr("btnLock"):tr("btnUnlock"))+"</button>";
     if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">"+tr("btnRestart")+"</button>";
@@ -894,10 +902,12 @@ function changeOwnPin(){
     $("ownNewPin").value=""; toast("تم تغيير كودك الشخصي فقط بنجاح!");
   });
 }
-var PERM_LABELS = {can_volume:"تعديل الصوت", can_skip:"تخطي الأغنية", can_play_pause:"تشغيل/إيقاف", can_broadcast_song:"تشغيل أغنية مؤقتة", can_edit_schedule:"تعديل الجدول", can_edit_global:"الإعدادات العامة", can_lock_control:"فتح/قفل الشاشة", can_manage_media:"إدارة الصوتيات (MP3)"};
+function getPermLabels(){ return STATE.lang==="en" ? {can_volume:"Volume Control",can_skip:"Skip Track",can_play_pause:"Play / Pause",can_broadcast_song:"Play Song Now",can_play_voiceover:"Play Offers (Voiceover)",can_edit_schedule:"Edit Schedule",can_edit_global:"Global Settings",can_lock_control:"Lock / Unlock Screen",can_manage_media:"Manage Media (MP3)"} : {can_volume:"تعديل الصوت",can_skip:"تخطي الأغنية",can_play_pause:"تشغيل/إيقاف",can_broadcast_song:"تشغيل أغنية مؤقتة",can_play_voiceover:"تشغيل العروض (Voiceover)",can_edit_schedule:"تعديل الجدول",can_edit_global:"الإعدادات العامة",can_lock_control:"فتح/قفل الشاشة",can_manage_media:"إدارة الصوتيات (MP3)"}; }
 function renderUsers(){
   if(!STATE.user || STATE.user.role!=="ADMIN") return;
   var us = (STATE.data && STATE.data.users) || [];
+  var pLabels = getPermLabels();
+  var allBr = getAllBranchNames();
   var html = "";
   us.forEach(function(u){
     var esc = u.username.replace(/'/g,"\\'");
@@ -905,8 +915,22 @@ function renderUsers(){
     html += "<div class='between'><div><b>"+u.username+"</b> <span class='pill'>"+u.role+"</span></div><span class='pill "+(u.active?"pill-ok":"pill-bad")+"'>"+(u.active?"نشط":"موقوف")+"</span></div>";
     if(u.role!=="ADMIN"){
       html += "<div class='perm-grid'>";
-      for(var p in PERM_LABELS){
-        html += "<label class='perm-chk'><input type='checkbox' "+(u.perms[p]?"checked":"")+" onchange=\"toggleUserPerm('"+esc+"','"+p+"',this.checked)\"> "+PERM_LABELS[p]+"</label>";
+      for(var p in pLabels){
+        html += "<label class='perm-chk'><input type='checkbox' "+(u.perms[p]?"checked":"")+" onchange=\"toggleUserPerm('"+esc+"','"+p+"',this.checked)\"> "+pLabels[p]+"</label>";
+      }
+      html += "</div>";
+      var ab = (u.perms && Array.isArray(u.perms.allowed_branches)) ? u.perms.allowed_branches : ["*"];
+      var isAll = ab.indexOf("*") !== -1;
+      html += "<div style='margin-top:8px;padding-top:8px;border-top:1px solid var(--border);'>";
+      html += "<label class='perm-chk'><input type='checkbox' "+(isAll?"checked":"")+" onchange=\"toggleUserAllBr('"+esc+"',this.checked)\"> "+(STATE.lang==="en"?"🌐 All Branches":"🌐 كل الفروع")+"</label>";
+      if(!isAll){
+        html += "<div class='perm-grid'>";
+        allBr.forEach(function(bn){
+          var chk = ab.indexOf(bn) !== -1;
+          var escB = bn.replace(/'/g,"\\'");
+          html += "<label class='perm-chk'><input type='checkbox' "+(chk?"checked":"")+" onchange=\"toggleUserBr('"+esc+"','"+escB+"',this.checked)\"> "+bn+"</label>";
+        });
+        html += "</div>";
       }
       html += "</div>";
       html += "<div class='row' style='margin-top:8px;'><button class='btn btn-sm "+(u.active?"btn-bad":"btn-ok")+"' onclick=\"userOp('"+esc+"','toggle_active')\">"+(u.active?"إلغاء دخوله الآن":"إعادة تفعيل")+"</button><button class='btn btn-sec btn-sm' onclick=\"userOp('"+esc+"','reset_pin')\">إرجاع كوده 2026</button><button class='btn btn-sec btn-sm' onclick=\"userOp('"+esc+"','delete')\">حذف</button></div>";
@@ -918,19 +942,43 @@ function renderUsers(){
 function userOp(name, op){ rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:op, targetUsername:name}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم التحديث"); refreshAll(false); }); }
 function toggleUserPerm(name, key, val){
   var u = (STATE.data.users||[]).filter(function(x){return x.username===name;})[0]; if(!u)return;
-  var perms = Object.assign({}, u.perms); perms[key] = val;
+  var perms = Object.assign({}, u.perms); perms[key] = val; u.perms = perms;
   rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"update_perms", targetUsername:name, perms:perms}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم تعديل الصلاحية"); });
 }
+function toggleUserAllBr(name, isAll){
+  var u = (STATE.data.users||[]).filter(function(x){return x.username===name;})[0]; if(!u)return;
+  var allBr = getAllBranchNames();
+  var perms = Object.assign({}, u.perms);
+  perms.allowed_branches = isAll ? ["*"] : [allBr[0] || "El_Nakl"];
+  u.perms = perms; renderUsers();
+  rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"update_perms", targetUsername:name, perms:perms}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم تحديث نطاق الفروع"); });
+}
+function toggleUserBr(name, bName, checked){
+  var u = (STATE.data.users||[]).filter(function(x){return x.username===name;})[0]; if(!u)return;
+  var cur = Array.isArray(u.perms.allowed_branches) ? u.perms.allowed_branches.filter(function(x){return x!=="*";}) : [];
+  if(checked && cur.indexOf(bName)===-1) cur.push(bName);
+  if(!checked) cur = cur.filter(function(x){return x!==bName;});
+  if(!cur.length){ toast("اختر فرع واحد على الأقل"); renderUsers(); return; }
+  var perms = Object.assign({}, u.perms); perms.allowed_branches = cur; u.perms = perms;
+  rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"update_perms", targetUsername:name, perms:perms}], function(res){ if(!res||!res.ok){toast((res&&res.error)||"فشل");return;} toast("تم تحديث الفروع المسموحة"); });
+}
+function toggleNuAllBr(chk){ var box=$("nuBrBox"); if(box) box.classList.toggle("hidden", chk.checked); }
 function openAddUser(){
+  var pLabels = getPermLabels(); var allBr = getAllBranchNames();
   var h = "<h3>+ إضافة مستخدم جديد</h3><label class='muted'>الاسم</label><input id='nuName' placeholder='مثلاً Ahmed'><label class='muted' style='display:block;margin-top:8px;'>كود البداية</label><input id='nuPin' value='2026' inputmode='numeric'>";
   h += "<div class='perm-grid'>";
-  for(var p in PERM_LABELS){ var def = (p==="can_volume"||p==="can_skip"||p==="can_play_pause")?"checked":""; h += "<label class='perm-chk'><input type='checkbox' class='nu-perm' data-k='"+p+"' "+def+"> "+PERM_LABELS[p]+"</label>"; }
-  h += "</div><div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick='submitAddUser()'>حفظ المستخدم</button><button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
+  for(var p in pLabels){ var def = (p==="can_volume"||p==="can_skip"||p==="can_play_pause")?"checked":""; h += "<label class='perm-chk'><input type='checkbox' class='nu-perm' data-k='"+p+"' "+def+"> "+pLabels[p]+"</label>"; }
+  h += "</div><div style='margin-top:10px;padding-top:8px;border-top:1px solid var(--border);'>";
+  h += "<label class='perm-chk'><input type='checkbox' id='nuBrAll' checked onchange='toggleNuAllBr(this)'> "+(STATE.lang==="en"?"🌐 All Branches":"🌐 كل الفروع")+"</label>";
+  h += "<div id='nuBrBox' class='perm-grid hidden'>";
+  allBr.forEach(function(bn){ h += "<label class='perm-chk'><input type='checkbox' class='nu-br' value='"+bn+"'> "+bn+"</label>"; });
+  h += "</div></div><div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick='submitAddUser()'>حفظ المستخدم</button><button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
   openModal(h);
 }
 function submitAddUser(){
   var nm=$("nuName").value.trim(), pn=$("nuPin").value.trim(), perms={};
   Array.from(document.querySelectorAll(".nu-perm")).forEach(function(ch){ perms[ch.dataset.k]=ch.checked; });
+  if($("nuBrAll") && $("nuBrAll").checked){ perms.allowed_branches=["*"]; } else { var sel=Array.from(document.querySelectorAll(".nu-br:checked")).map(function(x){return x.value;}); if(!sel.length){ toast("اختر فرع واحد على الأقل أو كل الفروع"); return; } perms.allowed_branches=sel; }
   rpc("appManageUsers",[STATE.user.username, STATE.pin, {op:"add", targetUsername:nm, pin:pn, role:"STAFF", perms:perms}], function(res){
     if(!res||!res.ok){ toast((res&&res.error)||"فشل"); return; }
     closeModal(); toast("تم إضافة "+nm); refreshAll(false);
