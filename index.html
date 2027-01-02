@@ -98,15 +98,16 @@ input:focus{border-color:var(--accent);}
       <div><div style="font-weight:800;font-size:16px;">Lachica Radio</div><div id="userBadge" class="muted"></div></div>
     </div>
     <div class="row">
-      <button class="btn btn-sec btn-sm" onclick="refreshAll(true)">↻ تحديث</button>
-      <button class="btn btn-sec btn-sm" onclick="doLogout()">خروج</button>
+      <button id="btnLang" class="btn btn-sec btn-sm" onclick="toggleLang()">EN</button>
+      <button id="btnTopRefresh" class="btn btn-sec btn-sm" onclick="refreshAll(true)">↻ تحديث</button>
+      <button id="btnTopLogout" class="btn btn-sec btn-sm" onclick="doLogout()">خروج</button>
     </div>
   </div>
   <!-- TAB 1: BRANCHES (GLOBAL TOP + PER-BRANCH LIST) -->
   <div id="tabBranches">
     <div id="wSummary" class="card">
       <div class="between">
-        <div class="row" style="gap:6px;"><span id="onlinePill" class="pill pill-ok">0 / 0 Online</span> <span id="playingPill" class="pill pill-ok">🔊 0 / 0 شغّال</span> <span id="slotPill" class="pill">--</span></div>
+        <div class="row" style="gap:6px;"><span id="onlinePill" class="pill pill-ok">0 / 0 Online</span> <span id="playingPill" class="pill pill-ok">🔊 0 / 0 شغّال</span> <span id="lockPill" class="pill pill-ok">🔒 0 / 0 مقفول</span> <span id="slotPill" class="pill">--</span></div>
         <span id="srvTime" class="muted">--</span>
       </div>
       <div id="globalActionsRow" class="row" style="margin-top:10px;">
@@ -151,8 +152,9 @@ input:focus{border-color:var(--accent);}
       <div class="switch-row"><span>تفعيل الـ Voiceover في الفروع</span><input id="voEnabled" type="checkbox" style="width:22px;height:22px;"></div>
       <div class="switch-row"><span>يتكرر كل (دقيقة)</span><input id="voInterval" type="number" min="1" max="240" style="width:90px;margin:0;"></div>
       <div class="row" style="margin-top:8px;">
-        <div style="flex:1;"><label class="muted">من الساعة</label><input id="voStart" type="time" value="09:00"></div>
-        <div style="flex:1;"><label class="muted">إلى الساعة</label><input id="voEnd" type="time" value="23:59"></div>
+        <div style="flex:1;min-width:95px;"><label id="lblVoStart" class="muted">من الساعة</label><input id="voStart" type="time" value="15:00"></div>
+        <div style="flex:1;min-width:115px;"><label id="lblVoEndSw" class="muted">نهاية السبت←الأربعاء</label><input id="voEndSatWed" type="time" value="21:30"></div>
+        <div style="flex:1;min-width:115px;"><label id="lblVoEndTf" class="muted">نهاية الخميس والجمعة</label><input id="voEnd" type="time" value="22:00"></div>
       </div>
       <label class="muted" style="display:block;margin-top:10px;">وضع تشغيل الـ Voiceover:</label>
       <select id="voMode" onchange="toggleVoUrlBox()">
@@ -221,12 +223,25 @@ input:focus{border-color:var(--accent);}
       <div class="switch-row"><span>الحد الأدنى العام لصوت الويندوز (%)</span><input id="setVol" type="number" min="10" max="100" style="width:90px;margin:0;"></div>
       <div class="switch-row"><span>التوقف قبل الأذان (دقائق)</span><input id="setPBefore" type="number" min="0" max="60" style="width:90px;margin:0;"></div>
       <div class="switch-row"><span>الاستئناف بعد الأذان (دقائق)</span><input id="setPAfter" type="number" min="0" max="120" style="width:90px;margin:0;"></div>
-      <div class="switch-row"><span>أقصى مدة لتكرار الأغنية (دقائق)</span><input id="setMaxSong" type="number" min="3" max="60" style="width:90px;margin:0;"></div>
+      <div class="switch-row"><span id="lblSetMaxSong">مهلة تخطي الأغنية لو علّقت (دقائق)</span><input id="setMaxSong" type="number" min="3" max="60" style="width:90px;margin:0;"></div>
+      <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px;"><label id="lblSetMorningTrack" class="muted">رابط أول سورة صباحاً على أنغامي (اختياري — مثلاً سورة البقرة):</label><input id="setMorningTrack" placeholder="https://open.anghami.com/..."></div>
       <button id="btnSaveSet" class="btn btn-ok" style="width:100%;margin-top:12px;" onclick="saveSettings()">حفظ الإعدادات</button>
+    </div>
+  </div>
+  <!-- TAB 3.5: ACTION HISTORY -->
+  <div id="tabHistory" class="hidden">
+    <div class="card">
+      <div class="between"><h3 id="lblHistTitle">📜 سجل الأوامر والنشاط</h3><button id="btnHistRefresh" class="btn btn-sec btn-sm" onclick="refreshAll(true)">↻ تحديث</button></div>
+      <div id="lblHistSub" class="muted" style="margin-bottom:8px;">يعرض من أوقف أو شغّل أو عدّل أي إعداد ومتى تم التنفيذ.</div>
+      <div id="historyList"></div>
     </div>
   </div>
   <!-- TAB 4: THEME, PIN & ADMIN USERS -->
   <div id="tabAccount" class="hidden">
+    <div class="card">
+      <div class="between"><h3 id="lblLangTitle">🌐 اللغة / Language</h3><button id="btnLangCard" class="btn btn-sm" onclick="toggleLang()">Switch to English</button></div>
+      <div class="muted" id="lblLangSub">تغيير لغة التطبيق بين العربية والإنجليزية على جهازك.</div>
+    </div>
     <div class="card">
       <h3>🎨 المظهر والخلفية (على جهازك)</h3>
       <div class="row" style="margin:10px 0;">
@@ -263,18 +278,127 @@ input:focus{border-color:var(--accent);}
 </div>
 <!-- BOTTOM TAB BAR -->
 <div id="tabBar" class="tabbar hidden">
-  <button class="tabbtn active" onclick="switchTab('Branches',this)"><span class="ico">📻</span>الفروع</button>
-  <button class="tabbtn" onclick="switchTab('Schedule',this)"><span class="ico">📅</span>الجدول</button>
-  <button class="tabbtn" onclick="switchTab('Media',this)"><span class="ico">🎙️</span>الصوتيات</button>
-  <button class="tabbtn" onclick="switchTab('Settings',this)"><span class="ico">⚙️</span>الإعدادات</button>
-  <button class="tabbtn" onclick="switchTab('Account',this)"><span class="ico">🎨</span>المظهر</button>
+  <button class="tabbtn active" data-tab="Branches" onclick="switchTab('Branches',this)"><span class="ico">📻</span><span class="tlbl">الفروع</span></button>
+  <button class="tabbtn" data-tab="Schedule" onclick="switchTab('Schedule',this)"><span class="ico">📅</span><span class="tlbl">الجدول</span></button>
+  <button class="tabbtn" data-tab="Media" onclick="switchTab('Media',this)"><span class="ico">🎙️</span><span class="tlbl">الصوتيات</span></button>
+  <button class="tabbtn" data-tab="Settings" onclick="switchTab('Settings',this)"><span class="ico">⚙️</span><span class="tlbl">الإعدادات</span></button>
+  <button class="tabbtn" data-tab="History" onclick="switchTab('History',this)"><span class="ico">📜</span><span class="tlbl">السجل</span></button>
+  <button class="tabbtn" data-tab="Account" onclick="switchTab('Account',this)"><span class="ico">🎨</span><span class="tlbl">المظهر</span></button>
 </div>
 <!-- MODAL -->
 <div id="modalBg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
   <div id="modalBox" class="card modal"></div>
 </div>
 <script>
-var STATE = { user:null, pin:"", data:null, pollTimer:null };
+var STATE = { user:null, pin:"", data:null, pollTimer:null, activeTab:"Branches", dirty:{Schedule:false, Media:false, Settings:false}, reqSeq:0, saving:false, lang:"ar" };
+var I18N = {
+  ar: {
+    refresh:"↻ تحديث", logout:"خروج", langBtn:"EN", langCardBtn:"Switch to English",
+    langTitle:"🌐 اللغة / Language", langSub:"تغيير لغة التطبيق بين العربية والإنجليزية على جهازك.",
+    pauseAll:"⏸ إيقاف الكل", resumeAll:"▶ تشغيل الكل", skipAll:"⏭ Skip للكل", restartAll:"🔄 ريستارت للكل",
+    bcastTitle:"🎵 تشغيل أغنية معينة الآن (لكل الفروع)", bcastDesc:"يشغّل الأغنية فوراً ثم يعيد البلاي ليست المجدولة تلقائياً بعد انتهائها",
+    bcastPh:"ضع رابط الأغنية من أنغامي https://open.anghami.com/...", bcastBtn:"تشغيل للكل",
+    branchesHdr:"قائمة الفروع", onlyOnline:"الأونلاين فقط",
+    schedTitle:"📅 جدول البلاي ليست", addSlot:"+ إضافة فترة", saveSched:"حفظ الجدول لكل الفروع",
+    schedDesc:"يمكنك اختيار رابط أنغامي أو قائمة محلية وتحديد أيام الأسبوع (السبت-الأربعاء أو الخميس-الجمعة).",
+    dayAll:"📅 كل الأسبوع (السبت ← الجمعة)", daySatWed:"🏪 السبت ← الأربعاء (إغلاق 10م)", dayThuFri:"🌙 الخميس والجمعة (إغلاق 11م)",
+    from:"من", to:"إلى", del:"حذف", anghamiOpt:"🌐 رابط أنغامي (اكتب الرابط بالأسفل)", localOpt:"💿 أغاني الجهاز MP3",
+    voStart:"من الساعة", voEndSw:"نهاية السبت←الأربعاء", voEndTf:"نهاية الخميس والجمعة",
+    setMaxSong:"مهلة تخطي الأغنية لو علّقت (دقائق)", setMorning:"رابط أول سورة صباحاً على أنغامي (اختياري — مثلاً سورة البقرة):",
+    saveSet:"حفظ الإعدادات", histTitle:"📜 سجل الأوامر والنشاط", histSub:"يعرض من أوقف أو شغّل أو عدّل أي إعداد ومتى تم التنفيذ.",
+    tBranches:"الفروع", tSchedule:"الجدول", tMedia:"الصوتيات", tSettings:"الإعدادات", tHistory:"السجل", tAccount:"المظهر",
+    lockedAll:"مقفول", unlockedWord:"مفتوح", globalUnlock:"🔓 القفل العام متوقف", playingWord:"شغّال",
+    stOffline:"🔴 غير متصل", stPrayer:"🕌 متوقف للأذان", stPaused:"⏸ متوقف من التطبيق", stVo:"🎙️ يذيع العرض الآن",
+    stOutside:"🌙 خارج المواعيد", stStarting:"⏳ جاري التشغيل...", stMuted:"🔇 الصوت مكتوم", stErr:"⚠️ الأغنية واقفة / مشكلة", stPlaying:"🔊 شغّال فعلاً",
+    plLbl:"القائمة", seenLbl:"آخر ظهور", pausedManual:"متوقف يدوياً", globalBtn:"عام", pinned:"مثبّت",
+    btnPause:"⏸ إيقاف", btnResume:"▶ تشغيل", btnSong:"🎵 أغنية", btnVo:"🎙️ العرض", btnProbe:"🎧 فحص التشغيل", btnLock:"🔒 قفل", btnUnlock:"🔓 فتح", btnRestart:"🔄 ريستارت",
+    saving:"⏳ جاري الحفظ...", updated:"تم التحديث", saved:"✅ تم الحفظ بنجاح!", noHist:"لا توجد أوامر مسجلة بعد"
+  },
+  en: {
+    refresh:"↻ Refresh", logout:"Logout", langBtn:"عربي", langCardBtn:"التبديل للعربية",
+    langTitle:"🌐 Language / اللغة", langSub:"Switch app language between Arabic and English on this device.",
+    pauseAll:"⏸ Pause All", resumeAll:"▶ Resume All", skipAll:"⏭ Skip All", restartAll:"🔄 Restart All",
+    bcastTitle:"🎵 Play One Song Now (All Branches)", bcastDesc:"Plays the song immediately then resumes the scheduled playlist automatically",
+    bcastPh:"Paste Anghami track URL https://open.anghami.com/...", bcastBtn:"Play All",
+    branchesHdr:"Branches", onlyOnline:"Online Only",
+    schedTitle:"📅 Playlist Schedule", addSlot:"+ Add Slot", saveSched:"Save Schedule for All Branches",
+    schedDesc:"Choose an Anghami or local playlist and day filter (Sat-Wed vs Thu-Fri).",
+    dayAll:"📅 Every Day (Sat - Fri)", daySatWed:"🏪 Sat - Wed (Close 10 PM)", dayThuFri:"🌙 Thu & Fri (Close 11 PM)",
+    from:"From", to:"To", del:"Delete", anghamiOpt:"🌐 Anghami URL (paste below)", localOpt:"💿 Offline MP3",
+    voStart:"Start Time", voEndSw:"End (Sat - Wed)", voEndTf:"End (Thu - Fri)",
+    setMaxSong:"Stuck-song auto-skip timeout (minutes)", setMorning:"Optional Morning First Track URL (e.g. Surat Al-Baqarah):",
+    saveSet:"Save Global Settings", histTitle:"📜 Activity & Command History", histSub:"Tracks who paused, resumed, skipped, or changed any setting.",
+    tBranches:"Branches", tSchedule:"Schedule", tMedia:"Media", tSettings:"Settings", tHistory:"History", tAccount:"Theme",
+    lockedAll:"Locked", unlockedWord:"Unlocked", globalUnlock:"🔓 Global Lock OFF", playingWord:"Playing",
+    stOffline:"🔴 Offline", stPrayer:"🕌 Paused for Prayer", stPaused:"⏸ Paused by App", stVo:"🎙️ Playing Voiceover",
+    stOutside:"🌙 Outside Schedule", stStarting:"⏳ Starting...", stMuted:"🔇 Audio Muted", stErr:"⚠️ Stopped / Error", stPlaying:"🔊 Playing",
+    plLbl:"Playlist", seenLbl:"Last seen", pausedManual:"Paused", globalBtn:"Global", pinned:"Pinned",
+    btnPause:"⏸ Pause", btnResume:"▶ Resume", btnSong:"🎵 Song", btnVo:"🎙️ Offer", btnProbe:"🎧 Check Audio", btnLock:"🔒 Lock", btnUnlock:"🔓 Unlock", btnRestart:"🔄 Restart",
+    saving:"⏳ Saving...", updated:"Updated", saved:"✅ Saved!", noHist:"No actions logged yet"
+  }
+};
+function tr(k){ return (I18N[STATE.lang] && I18N[STATE.lang][k]) || (I18N.ar[k]) || k; }
+function toggleLang(){
+  STATE.lang = (STATE.lang === "ar") ? "en" : "ar";
+  lsSet("lachica_lang", STATE.lang);
+  applyLang(true);
+}
+function applyLang(rerender){
+  var L = STATE.lang === "en" ? "en" : "ar";
+  document.documentElement.lang = L;
+  document.documentElement.dir = (L === "en") ? "ltr" : "rtl";
+  if($("btnLang")) $("btnLang").textContent = tr("langBtn");
+  if($("btnLangCard")) $("btnLangCard").textContent = tr("langCardBtn");
+  if($("lblLangTitle")) $("lblLangTitle").textContent = tr("langTitle");
+  if($("lblLangSub")) $("lblLangSub").textContent = tr("langSub");
+  if($("btnTopRefresh")) $("btnTopRefresh").textContent = tr("refresh");
+  if($("btnTopLogout")) $("btnTopLogout").textContent = tr("logout");
+  if($("btnPauseAll")) $("btnPauseAll").textContent = tr("pauseAll");
+  if($("btnResumeAll")) $("btnResumeAll").textContent = tr("resumeAll");
+  if($("btnSkipAll")) $("btnSkipAll").textContent = tr("skipAll");
+  if($("btnRestartAll")) $("btnRestartAll").textContent = tr("restartAll");
+  var wb = $("wBroadcast");
+  if(wb){
+    var h3 = wb.querySelector("h3"); if(h3) h3.textContent = tr("bcastTitle");
+    var mu = wb.querySelector(".muted"); if(mu) mu.textContent = tr("bcastDesc");
+    var bi = $("broadcastUrl"); if(bi) bi.placeholder = tr("bcastPh");
+    var bb = wb.querySelector("button"); if(bb) bb.textContent = tr("bcastBtn");
+  }
+  var bHdr = document.querySelector("#tabBranches > .between span"); if(bHdr) bHdr.textContent = tr("branchesHdr");
+  var chkLbl = document.querySelector("#tabBranches > .between label");
+  if(chkLbl && chkLbl.lastChild) chkLbl.lastChild.textContent = " " + tr("onlyOnline");
+  var ts = $("tabSchedule");
+  if(ts){
+    var th3 = ts.querySelector("h3"); if(th3) th3.textContent = tr("schedTitle");
+    if($("btnAddSlot")) $("btnAddSlot").textContent = tr("addSlot");
+    if($("btnSaveSched")) $("btnSaveSched").textContent = tr("saveSched");
+    var tmu = ts.querySelector(".muted"); if(tmu) tmu.textContent = tr("schedDesc");
+  }
+  if($("lblVoStart")) $("lblVoStart").textContent = tr("voStart");
+  if($("lblVoEndSw")) $("lblVoEndSw").textContent = tr("voEndSw");
+  if($("lblVoEndTf")) $("lblVoEndTf").textContent = tr("voEndTf");
+  if($("lblSetMaxSong")) $("lblSetMaxSong").textContent = tr("setMaxSong");
+  if($("lblSetMorningTrack")) $("lblSetMorningTrack").textContent = tr("setMorning");
+  if($("btnSaveSet")) $("btnSaveSet").textContent = tr("saveSet");
+  if($("lblHistTitle")) $("lblHistTitle").textContent = tr("histTitle");
+  if($("lblHistSub")) $("lblHistSub").textContent = tr("histSub");
+  if($("btnHistRefresh")) $("btnHistRefresh").textContent = tr("refresh");
+  var tmap = {Branches:"tBranches", Schedule:"tSchedule", Media:"tMedia", Settings:"tSettings", History:"tHistory", Account:"tAccount"};
+  Array.from(document.querySelectorAll(".tabbtn")).forEach(function(b){
+    var k = b.getAttribute("data-tab"); var lbl = b.querySelector(".tlbl");
+    if(k && lbl && tmap[k]) lbl.textContent = tr(tmap[k]);
+  });
+  if(rerender && STATE.data){
+    renderSummary(); renderBranches(); renderHistory();
+    if(!STATE.dirty.Schedule) renderSchedule();
+  }
+}
+function normTimeStr(v){
+  var s = String(v==null?"":v).replace(/[٠-٩]/g,function(d){return String(d.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(d){return String(d.charCodeAt(0)-1776);}).trim();
+  var m = s.match(/(\d{1,2}):(\d{2})/);
+  if(!m) return "";
+  return ("0"+parseInt(m[1],10)).slice(-2) + ":" + ("0"+parseInt(m[2],10)).slice(-2);
+}
 function $(id){ return document.getElementById(id); }
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -415,34 +539,48 @@ function applyRoleVisibility(){
   $("adminUsersCard").classList.toggle("hidden", STATE.user.role!=="ADMIN");
 }
 function switchTab(name, btn){
-  ["Branches","Schedule","Media","Settings","Account"].forEach(function(t){ $("tab"+t).classList.toggle("hidden", t!==name); });
+  STATE.activeTab = name;
+  ["Branches","Schedule","Media","Settings","History","Account"].forEach(function(t){ $("tab"+t).classList.toggle("hidden", t!==name); });
   Array.from(document.querySelectorAll(".tabbtn")).forEach(function(b){ b.classList.remove("active"); });
   if(btn) btn.classList.add("active");
+  if(STATE.data){
+    if(name==="Schedule" && !STATE.dirty.Schedule) renderSchedule();
+    if(name==="Media" && !STATE.dirty.Media) renderMedia();
+    if(name==="Settings" && !STATE.dirty.Settings) renderSettings();
+    if(name==="History") renderHistory();
+  }
 }
-function refreshAll(showToast){
+function refreshAll(showToast, forceRender){
   if(!STATE.user) return;
+  if(!showToast && !forceRender && STATE.saving) return;
+  if(showToast){ STATE.dirty = {Schedule:false, Media:false, Settings:false}; forceRender = true; }
+  var mySeq = ++STATE.reqSeq;
   rpc("appGetDashboard",[STATE.user.username, STATE.pin], function(res){
+    if(mySeq !== STATE.reqSeq) return;
     if(!res || !res.ok){
       if(res && (res.code==="AUTH_REVOKED" || res.code==="AUTH_INVALID")){ toast(res.error); doLogout(); }
       return;
     }
     STATE.user = res.user; STATE.data = res;
-    applyRoleVisibility(); renderSummary(); renderBranches(); renderSchedule(); renderMedia(); renderSettings(); renderUsers();
-    if(showToast) toast("تم التحديث");
+    applyRoleVisibility(); renderSummary(); renderBranches(); renderUsers(); renderHistory();
+    if(forceRender || (STATE.activeTab!=="Schedule" && !STATE.dirty.Schedule)) renderSchedule();
+    if(forceRender || (STATE.activeTab!=="Media" && !STATE.dirty.Media)) renderMedia();
+    if(forceRender || (STATE.activeTab!=="Settings" && !STATE.dirty.Settings)) renderSettings();
+    if(showToast) toast(tr("updated"));
   });
 }
 function getAudioBadge(b){
-  if(!b.online) return {cls:"pill-bad", text:"🔴 غير متصل", borderCls:"off", playing:false};
+  if(!b.online) return {cls:"pill-bad", text:tr("stOffline"), borderCls:"off", playing:false};
   var c = b.control || {};
   var st = (b.status || "").toString().trim().toUpperCase();
-  if(st.indexOf("ADHAN")!==-1 || st.indexOf("PRAYER")!==-1) return {cls:"pill-warn", text:"🕌 متوقف للأذان", borderCls:"warn", playing:false};
-  if(st==="PAUSED BY ADMIN" || c.paused_override) return {cls:"pill-warn", text:"⏸ متوقف من التطبيق", borderCls:"warn", playing:false};
-  if(st==="PLAYING VOICEOVER") return {cls:"pill-info", text:"🎙️ يذيع العرض الآن", borderCls:"", playing:true};
-  if(st.indexOf("STANDBY")!==-1 || st.indexOf("OUTSIDE")!==-1) return {cls:"pill-muted", text:"🌙 خارج المواعيد", borderCls:"warn", playing:false};
-  if(st==="STARTING" || st.indexOf("SWITCHING")!==-1 || st==="RELAUNCHING") return {cls:"pill-info", text:"⏳ جاري التشغيل...", borderCls:"warn", playing:false};
-  if(st.indexOf("MUTED")!==-1) return {cls:"pill-bad", text:"🔇 الصوت مكتوم", borderCls:"off", playing:false};
-  if(st.indexOf("STOPPED")!==-1 || st.indexOf("ERROR")!==-1 || st==="" || st==="-") return {cls:"pill-bad", text:"⚠️ الأغنية واقفة / مشكلة", borderCls:"off", playing:false};
-  return {cls:"pill-ok", text:"🔊 شغّال فعلاً", borderCls:"", playing:true};
+  if(st.indexOf("ADHAN")!==-1 || st.indexOf("PRAYER")!==-1) return {cls:"pill-warn", text:tr("stPrayer"), borderCls:"warn", playing:false};
+  if(st==="PAUSED BY ADMIN" || c.paused_override) return {cls:"pill-warn", text:tr("stPaused"), borderCls:"warn", playing:false};
+  if(st==="PLAYING VOICEOVER") return {cls:"pill-info", text:tr("stVo"), borderCls:"", playing:true};
+  if(st.indexOf("STANDBY")!==-1 || st.indexOf("OUTSIDE")!==-1) return {cls:"pill-muted", text:tr("stOutside"), borderCls:"warn", playing:false};
+  if(st==="STARTING" || st.indexOf("SWITCHING")!==-1 || st==="RELAUNCHING") return {cls:"pill-info", text:tr("stStarting"), borderCls:"warn", playing:false};
+  if(st.indexOf("MUTED")!==-1) return {cls:"pill-bad", text:tr("stMuted"), borderCls:"off", playing:false};
+  if(st.indexOf("STOPPED")!==-1 || st.indexOf("ERROR")!==-1 || st==="" || st==="-") return {cls:"pill-bad", text:tr("stErr"), borderCls:"off", playing:false};
+  return {cls:"pill-ok", text:tr("stPlaying"), borderCls:"", playing:true};
 }
 function renderSummary(){
   var d=STATE.data; if(!d) return;
@@ -450,11 +588,40 @@ function renderSummary(){
   var playCnt=bs.filter(function(b){return getAudioBadge(b).playing;}).length;
   $("onlinePill").textContent = onl + " / " + bs.length + " Online";
   $("onlinePill").className = "pill " + (onl>0?"pill-ok":"pill-bad");
-  $("playingPill").textContent = (playCnt===onl && onl>0) ? ("🔊 "+playCnt+" / "+onl+" شغّال") : ("⚠️ "+playCnt+" / "+onl+" شغّال");
+  $("playingPill").textContent = (playCnt===onl && onl>0) ? ("🔊 "+playCnt+" / "+onl+" "+tr("playingWord")) : ("⚠️ "+playCnt+" / "+onl+" "+tr("playingWord"));
   $("playingPill").className = "pill " + (onl===0?"pill-bad":(playCnt===onl?"pill-ok":"pill-warn"));
+  var unlockedCnt = bs.filter(function(b){ return b.control && b.control.unlock_override; }).length;
+  var lockedCnt = bs.length - unlockedCnt;
+  var globalLockOn = !(d.settings && d.settings.kiosk_lock === false);
+  if(!globalLockOn){
+    $("lockPill").textContent = tr("globalUnlock");
+    $("lockPill").className = "pill pill-warn";
+  } else if(unlockedCnt > 0){
+    $("lockPill").textContent = "🔓 " + lockedCnt + " / " + bs.length + " " + tr("lockedAll") + " (" + unlockedCnt + " " + tr("unlockedWord") + ")";
+    $("lockPill").className = "pill pill-warn";
+  } else {
+    $("lockPill").textContent = "🔒 " + lockedCnt + " / " + bs.length + " " + tr("lockedAll");
+    $("lockPill").className = "pill pill-ok";
+  }
   var playingSlots = bs.map(function(b){return b.active_playlist;}).filter(function(x){return x && x!=="-";});
   $("slotPill").textContent = playingSlots[0] || "Schedule";
   $("srvTime").textContent = (d.server_time||"").slice(11);
+}
+function renderHistory(){
+  var el = $("historyList"); if(!el || !STATE.data) return;
+  var list = STATE.data.history || [];
+  if(!list.length){ el.innerHTML = "<div class='muted'>"+tr("noHist")+"</div>"; return; }
+  var AR_ACT = { pause:"⏸ إيقاف فرع", resume:"▶ تشغيل فرع", skip:"⏭ تخطي أغنية", play_song:"🎵 أغنية مؤقتة", play_voiceover:"🎙️ تشغيل العرض", set_volume:"🔊 تغيير الصوت", use_global_volume:"🔊 صوت عام", unlock_screen:"🔓 فتح شاشة الكاشير", lock_screen:"🔒 قفل شاشة الكاشير", restart:"🔄 ريستارت", reload:"↻ إعادة تحميل", set_playlist:"📋 تبديل قائمة", pause_all:"⏸ إيقاف الكل", resume_all:"▶ تشغيل الكل", skip_all:"⏭ Skip للكل", restart_all:"🔄 ريستارت للكل", play_song_all:"🎵 أغنية للكل", play_voiceover_all:"🎙️ إذاعة العرض للكل", save_schedule:"📅 تعديل الجدول", save_settings:"⚙️ تعديل الإعدادات", save_media_settings:"🎙️ إعدادات الصوتيات", upload_media:"⬆ رفع ملف", delete_media:"🗑 حذف ملف", add_user:"➕ إضافة مستخدم", disable_user:"🚫 تعطيل مستخدم", enable_user:"✅ تفعيل مستخدم", reset_pin:"🔑 إعادة ضبط PIN", update_perms:"🛡 تعديل صلاحيات", delete_user:"🗑 حذف مستخدم", change_own_pin:"🔐 تغيير PIN" };
+  var h = "";
+  list.forEach(function(it){
+    var actLbl = (STATE.lang==="ar" && AR_ACT[it.action]) ? AR_ACT[it.action] : it.action;
+    var shortTs = (it.ts||"").slice(5,16);
+    h += "<div class='track-box' style='flex-direction:column;align-items:stretch;gap:3px;'>";
+    h += "<div class='between'><span><b>"+it.user+"</b> • "+actLbl+"</span><span class='muted'>"+shortTs+"</span></div>";
+    if(it.target || it.details) h += "<div class='muted'>"+it.target+(it.details?" — "+it.details:"")+"</div>";
+    h += "</div>";
+  });
+  el.innerHTML = h;
 }
 function renderBranches(){
   var d=STATE.data; if(!d) return;
@@ -468,27 +635,27 @@ function renderBranches(){
     var paused = !!c.paused_override;
     var unlocked = !!c.unlock_override;
     var ab = getAudioBadge(b);
-    var escName = b.branch_name.replace(/'/g,"\\'");
+    var escName = b.branch_name.replace(/'/g,"\'");
     html += "<div class='card branch-card "+ab.borderCls+"'>";
     html += "<div class='between'><div class='row' style='gap:6px;'><span class='branch-title'>"+b.branch_name+"</span> <span class='pill "+(b.online?"pill-ok":"pill-bad")+"'>"+(b.online?"🟢 Online":"🔴 Offline")+"</span> <span class='pill "+ab.cls+"'>"+ab.text+"</span></div><span class='pill'>"+(b.version||"-")+"</span></div>";
-    html += "<div class='muted' style='margin-top:4px;'>القائمة: <b>"+b.active_playlist+"</b> • آخر ظهور: "+b.last_seen+(paused?" • <span style='color:#fbbf24'>متوقف يدوياً</span>":"")+"</div>";
-    html += "<div class='track-box'><span>🎵 "+(b.current_track||"—")+"</span><span>🔊 "+(b.volume_pct||curVol+"%")+(c.lock_local_volume?" (مثبّت "+curVol+"%)":"")+"</span></div>";
+    html += "<div class='muted' style='margin-top:4px;'>"+tr("plLbl")+": <b>"+b.active_playlist+"</b> • "+tr("seenLbl")+": "+b.last_seen+(paused?" • <span style='color:#fbbf24'>"+tr("pausedManual")+"</span>":"")+"</div>";
+    html += "<div class='track-box'><span>🎵 "+(b.current_track||"—")+"</span><span>🔊 "+(b.volume_pct||curVol+"%")+(c.lock_local_volume?" ("+tr("pinned")+" "+curVol+"%)":"")+"</span></div>";
     html += "<div class='row'>";
     if(hasPerm("can_volume")){
       html += "<div class='vol-bar'>";
-      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.max(5,curVol-10)+")\">🔉 -</button>";
+      html += "<button class='btn btn-sec btn-sm' onclick="branchVol('"+escName+"',"+Math.max(5,curVol-10)+")">🔉 -</button>";
       html += "<b style='min-width:34px;text-align:center;font-size:12px;'>"+curVol+"%</b>";
-      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.min(100,curVol+10)+")\">🔊 +</button>";
-      if(c.lock_local_volume) html += "<button class='btn btn-sec btn-sm' title='إرجاع للصوت العام' onclick=\"branchCmd('"+escName+"',{action:'use_global_volume'})\">عام</button>";
+      html += "<button class='btn btn-sec btn-sm' onclick="branchVol('"+escName+"',"+Math.min(100,curVol+10)+")">🔊 +</button>";
+      if(c.lock_local_volume) html += "<button class='btn btn-sec btn-sm' title='Global' onclick="branchCmd('"+escName+"',{action:'use_global_volume'})">"+tr("globalBtn")+"</button>";
       html += "</div>";
     }
-    if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick=\"branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})\">"+(paused?"▶ تشغيل":"⏸ إيقاف")+"</button>";
-    if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
-    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">🎵 أغنية</button>";
-    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">🎙️ العرض</button>";
-    html += "<button class='btn btn-sec btn-sm' onclick=\"checkBranchAudio('"+escName+"')\">🎧 فحص التشغيل</button>";
-    if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?"🔒 قفل":"🔓 فتح")+"</button>";
-    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">🔄 ريستارت</button>";
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick="branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})">"+(paused?tr("btnResume"):tr("btnPause"))+"</button>";
+    if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick="branchCmd('"+escName+"',{action:'skip'})">⏭ Skip</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick="openBranchSong('"+escName+"')">"+tr("btnSong")+"</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick="branchCmd('"+escName+"',{action:'play_voiceover'})">"+tr("btnVo")+"</button>";
+    html += "<button class='btn btn-sec btn-sm' onclick="checkBranchAudio('"+escName+"')">"+tr("btnProbe")+"</button>";
+    if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick="branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})">"+(unlocked?tr("btnLock"):tr("btnUnlock"))+"</button>";
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick="confirmRestartBranch('"+escName+"')">"+tr("btnRestart")+"</button>";
     html += "</div></div>";
   });
   $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
@@ -538,7 +705,7 @@ function broadcastSongAll(){
 }
 function openBranchSong(bName){
   var h = "<h3>🎵 تشغيل لـ "+bName+" فقط</h3><label class='muted'>رابط الأغنية من أنغامي</label><input id='mSongUrl' placeholder='https://open.anghami.com/...'>";
-  h += "<div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick=\"var u=$('mSongUrl').value.trim(); if(u){branchCmd('"+bName.replace(/'/g,"\\'")+"',{action:'play_song',url:u}); closeModal();}\">تشغيل الأغنية الآن</button>";
+  h += "<div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick="var u=$('mSongUrl').value.trim(); if(u){branchCmd('"+bName.replace(/'/g,"\'")+"',{action:'play_song',url:u}); closeModal();}">تشغيل الأغنية الآن</button>";
   h += "<button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
   openModal(h);
 }
@@ -559,14 +726,25 @@ function onSchedPresetChange(sel){
   if(sel.value) inp.value = sel.value;
   else if(inp.value.indexOf("local://")===0) inp.value = "";
 }
+function buildScheduleDaysSelect(curDays, roAttr){
+  var d = (curDays || "all").toString().trim().toLowerCase();
+  return "<select class='sc-days' "+roAttr+" style='margin-top:6px;'>" +
+    "<option value='all' "+(d==="all"?"selected":"")+">"+tr("dayAll")+"</option>" +
+    "<option value='sat_wed' "+(d==="sat_wed"?"selected":"")+">"+tr("daySatWed")+"</option>" +
+    "<option value='thu_fri' "+(d==="thu_fri"?"selected":"")+">"+tr("dayThuFri")+"</option>" +
+    "</select>";
+}
 function renderSchedule(){
   var sched = (STATE.data && STATE.data.schedule) || [];
   var ro = hasPerm("can_edit_schedule") ? "" : "disabled";
   var html = "";
   sched.forEach(function(s, idx){
+    var st = normTimeStr(s.start_time) || s.start_time || "09:00";
+    var en = normTimeStr(s.end_time) || s.end_time || "14:00";
     html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
-    html += "<div class='between'><input class='sc-name' "+ro+" value='"+s.name+"' style='flex:1;margin:0;'>"+(ro?"":"<button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button>")+"</div>";
-    html += "<div class='row' style='margin-top:6px;'><input class='sc-st' "+ro+" value='"+s.start_time+"' style='flex:1;margin:0;'><input class='sc-en' "+ro+" value='"+s.end_time+"' style='flex:1;margin:0;'></div>";
+    html += "<div class='between'><input class='sc-name' "+ro+" value='"+s.name+"' style='flex:1;margin:0;'>"+(ro?"":"<button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>"+tr("del")+"</button>")+"</div>";
+    html += buildScheduleDaysSelect(s.days || "all", ro);
+    html += "<div class='row' style='margin-top:6px;'><div style='flex:1;'><label class='muted'>"+tr("from")+"</label><input type='time' class='sc-st' "+ro+" value='"+st+"' style='margin-top:2px;'></div><div style='flex:1;'><label class='muted'>"+tr("to")+"</label><input type='time' class='sc-en' "+ro+" value='"+en+"' style='margin-top:2px;'></div></div>";
     html += buildPlaylistPresetSelect(s.playlist_url, ro);
     html += "<input class='sc-url' "+ro+" value='"+s.playlist_url+"'>";
     html += "</div>";
@@ -574,8 +752,9 @@ function renderSchedule(){
   $("scheduleRows").innerHTML = html;
 }
 function addScheduleRow(){
+  STATE.dirty.Schedule = true;
   var div=document.createElement("div"); div.className="card"; div.style="background:rgba(0,0,0,0.25);margin-bottom:8px;";
-  div.innerHTML = "<div class='between'><input class='sc-name' placeholder='الاسم' style='flex:1;margin:0;'><button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>حذف</button></div><div class='row' style='margin-top:6px;'><input class='sc-st' value='09:00' style='flex:1;margin:0;'><input class='sc-en' value='14:00' style='flex:1;margin:0;'></div>" + buildPlaylistPresetSelect("", "") + "<input class='sc-url' placeholder='https://open.anghami.com/... أو local://default'>";
+  div.innerHTML = "<div class='between'><input class='sc-name' placeholder='Closeing / Evening' style='flex:1;margin:0;'><button class='btn btn-bad btn-sm' onclick='removeSchedRow(this)'>"+tr("del")+"</button></div>" + buildScheduleDaysSelect("all", "") + "<div class='row' style='margin-top:6px;'><div style='flex:1;'><label class='muted'>"+tr("from")+"</label><input type='time' class='sc-st' value='09:00' style='margin-top:2px;'></div><div style='flex:1;'><label class='muted'>"+tr("to")+"</label><input type='time' class='sc-en' value='14:00' style='margin-top:2px;'></div></div>" + buildPlaylistPresetSelect("", "") + "<input class='sc-url' placeholder='https://open.anghami.com/... or local://default'>";
   $("scheduleRows").appendChild(div);
 }
 function fmtSize(sz){ return sz > 1048576 ? (sz/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(sz/1024))+" KB"; }
@@ -586,8 +765,8 @@ function renderMediaFileList(elId, items, showPlaylistTag){
   if(!items || !items.length){ $(elId).innerHTML = "<div class='muted'>لا توجد ملفات مرفوعة حالياً</div>"; return; }
   var h = "";
   items.forEach(function(it){
-    var escId = it.id.replace(/'/g,"\\'");
-    var escName = (it.rel_path||it.name).replace(/'/g,"\\'");
+    var escId = it.id.replace(/'/g,"\'");
+    var escName = (it.rel_path||it.name).replace(/'/g,"\'");
     h += "<div class='track-box'><span>🎵 <b>"+it.name+"</b>"+(showPlaylistTag && it.playlist!=="default" ? " <span class='pill'>"+it.playlist+"</span>" : "")+" <span class='muted'>("+fmtSize(it.size)+")</span></span>";
     if(canM) h += "<button class='btn btn-bad btn-sm' onclick=\"deleteMediaFile('"+escId+"','"+escName+"')\">🗑</button>";
     h += "</div>";
@@ -603,8 +782,9 @@ function renderMedia(){
   $("voAnghamiUrl").value = s.voiceover_anghami_url || ""; $("voAnghamiUrl").disabled = ro;
   toggleVoUrlBox();
   $("voInterval").value = s.voiceover_interval_minutes || 45; $("voInterval").disabled = ro;
-  $("voStart").value = s.voiceover_start_time || "09:00"; $("voStart").disabled = ro;
-  $("voEnd").value = s.voiceover_end_time || "23:59"; $("voEnd").disabled = ro;
+  $("voStart").value = normTimeStr(s.voiceover_start_time) || "15:00"; $("voStart").disabled = ro;
+  $("voEndSatWed").value = normTimeStr(s.voiceover_end_time_sat_wed) || "21:30"; $("voEndSatWed").disabled = ro;
+  $("voEnd").value = normTimeStr(s.voiceover_end_time) || "22:00"; $("voEnd").disabled = ro;
   $("setAdhanMode").value = s.adhan_mode || "mp3"; $("setAdhanMode").disabled = ro;
   $("setAdhanUrl").value = s.adhan_anghami_url || ""; $("setAdhanUrl").disabled = ro;
   toggleAdhanUrlBox();
@@ -620,11 +800,17 @@ function renderMedia(){
 }
 function saveMediaSettings(kind){
   var obj = kind==="vo"
-    ? { voiceover_enabled:$("voEnabled").checked, voiceover_mode:$("voMode").value, voiceover_anghami_url:$("voAnghamiUrl").value.trim(), voiceover_interval_minutes:$("voInterval").value, voiceover_start_time:$("voStart").value, voiceover_end_time:$("voEnd").value }
+    ? { voiceover_enabled:$("voEnabled").checked, voiceover_mode:$("voMode").value, voiceover_anghami_url:$("voAnghamiUrl").value.trim(), voiceover_interval_minutes:$("voInterval").value, voiceover_start_time:normTimeStr($("voStart").value), voiceover_end_time_sat_wed:normTimeStr($("voEndSatWed").value), voiceover_end_time:normTimeStr($("voEnd").value) }
     : { adhan_mode:$("setAdhanMode").value, adhan_anghami_url:$("setAdhanUrl").value.trim() };
+  var btn = kind==="vo" ? $("btnSaveVo") : $("btnSaveAdhan");
+  var origTxt = btn.textContent; btn.disabled = true; btn.textContent = tr("saving");
+  STATE.saving = true; STATE.reqSeq++;
   rpc("appSaveMediaSettings",[STATE.user.username, STATE.pin, obj], function(res){
-    if(!res||!res.ok){ toast((res&&res.error)||"فشل الحفظ"); return; }
-    toast("تم الحفظ لكل الفروع!"); refreshAll(false);
+    STATE.saving = false; btn.disabled = false; btn.textContent = origTxt;
+    if(!res||!res.ok){ toast((res&&res.error)||"Error"); return; }
+    if(res.settings && STATE.data){ STATE.data.settings = res.settings; }
+    STATE.dirty.Media = false; renderMedia();
+    toast(tr("saved"));
   });
 }
 function uploadSelectedFiles(cat, inpId, plName){
@@ -654,13 +840,27 @@ function deleteMediaFile(id, name){
     toast("تم حذف "+name+" (سيتمسح من كل الفروع تلقائياً)"); refreshAll(false);
   });
 }
-function removeSchedRow(btn){ btn.closest(".card").remove(); }
+function removeSchedRow(btn){ STATE.dirty.Schedule = true; btn.closest(".card").remove(); }
 function saveSchedule(){
   var cards = Array.from($("scheduleRows").children);
-  var rows = cards.map(function(c){ return { name:c.querySelector(".sc-name").value, start_time:c.querySelector(".sc-st").value, end_time:c.querySelector(".sc-en").value, playlist_url:c.querySelector(".sc-url").value }; });
+  var rows = cards.map(function(c){
+    var dEl = c.querySelector(".sc-days");
+    return {
+      name:c.querySelector(".sc-name").value.trim(),
+      start_time:normTimeStr(c.querySelector(".sc-st").value),
+      end_time:normTimeStr(c.querySelector(".sc-en").value),
+      playlist_url:c.querySelector(".sc-url").value.trim(),
+      days:dEl ? dEl.value : "all"
+    };
+  });
+  var btn = $("btnSaveSched"); var origTxt = btn.textContent; btn.disabled = true; btn.textContent = tr("saving");
+  STATE.saving = true; STATE.reqSeq++;
   rpc("appSaveSchedule",[STATE.user.username, STATE.pin, rows], function(res){
-    if(!res||!res.ok){ toast((res&&res.error)||"خطأ في الحفظ"); return; }
-    toast("تم حفظ الجدول!"); refreshAll(false);
+    STATE.saving = false; btn.disabled = false; btn.textContent = origTxt;
+    if(!res||!res.ok){ toast((res&&res.error)||"Error"); return; }
+    if(res.schedule && STATE.data){ STATE.data.schedule = res.schedule; }
+    STATE.dirty.Schedule = false; renderSchedule(); renderSummary();
+    toast(tr("saved"));
   });
 }
 function renderSettings(){
@@ -672,12 +872,18 @@ function renderSettings(){
   $("setPBefore").value=s.prayer_pause_before_minutes||1; $("setPBefore").disabled=ro;
   $("setPAfter").value=s.prayer_resume_after_minutes||5; $("setPAfter").disabled=ro;
   $("setMaxSong").value=s.max_same_song_minutes||3; $("setMaxSong").disabled=ro;
+  if($("setMorningTrack")){ $("setMorningTrack").value=s.morning_first_track_url||""; $("setMorningTrack").disabled=ro; }
 }
 function saveSettings(){
-  var obj={ shuffle_mode:$("setShuffle").checked, kiosk_lock:$("setKiosk").checked, min_system_volume_percent:$("setVol").value, prayer_pause_before_minutes:$("setPBefore").value, prayer_resume_after_minutes:$("setPAfter").value, max_same_song_minutes:$("setMaxSong").value };
+  var obj={ shuffle_mode:$("setShuffle").checked, kiosk_lock:$("setKiosk").checked, min_system_volume_percent:$("setVol").value, prayer_pause_before_minutes:$("setPBefore").value, prayer_resume_after_minutes:$("setPAfter").value, max_same_song_minutes:$("setMaxSong").value, morning_first_track_url:($("setMorningTrack")?$("setMorningTrack").value.trim():"") };
+  var btn = $("btnSaveSet"); var origTxt = btn.textContent; btn.disabled = true; btn.textContent = tr("saving");
+  STATE.saving = true; STATE.reqSeq++;
   rpc("appSaveSettings",[STATE.user.username, STATE.pin, obj], function(res){
-    if(!res||!res.ok){ toast((res&&res.error)||"خطأ"); return; }
-    toast("تم حفظ الإعدادات العامة"); refreshAll(false);
+    STATE.saving = false; btn.disabled = false; btn.textContent = origTxt;
+    if(!res||!res.ok){ toast((res&&res.error)||"Error"); return; }
+    if(res.settings && STATE.data){ STATE.data.settings = res.settings; }
+    STATE.dirty.Settings = false; renderSettings(); renderSummary();
+    toast(tr("saved"));
   });
 }
 function changeOwnPin(){
@@ -694,7 +900,7 @@ function renderUsers(){
   var us = (STATE.data && STATE.data.users) || [];
   var html = "";
   us.forEach(function(u){
-    var esc = u.username.replace(/'/g,"\\'");
+    var esc = u.username.replace(/'/g,"\'");
     html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
     html += "<div class='between'><div><b>"+u.username+"</b> <span class='pill'>"+u.role+"</span></div><span class='pill "+(u.active?"pill-ok":"pill-bad")+"'>"+(u.active?"نشط":"موقوف")+"</span></div>";
     if(u.role!=="ADMIN"){
@@ -734,7 +940,16 @@ function submitAddUser(){
 function openModal(h){ $("modalBox").innerHTML=h; $("modalBg").classList.remove("hidden"); }
 function closeModal(){ $("modalBg").classList.add("hidden"); }
 (function init(){
+  STATE.lang = lsGet("lachica_lang") === "en" ? "en" : "ar";
+  applyLang(false);
   loadPrefs(); applySafeTop();
+  ["Schedule","Media","Settings"].forEach(function(tb){
+    var el = $("tab"+tb);
+    if(el){
+      el.addEventListener("input", function(){ STATE.dirty[tb]=true; });
+      el.addEventListener("change", function(){ STATE.dirty[tb]=true; });
+    }
+  });
   try {
     var saved = JSON.parse(lsGet("lachica_auth")||"null");
     if(saved && saved.u && saved.p){ $("loginUser").value=saved.u; $("loginPin").value=saved.p; doLogin(); }
