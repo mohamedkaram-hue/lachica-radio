@@ -635,7 +635,7 @@ function renderBranches(){
     var paused = !!c.paused_override;
     var unlocked = !!c.unlock_override;
     var ab = getAudioBadge(b);
-    var escName = b.branch_name.replace(/'/g,"\'");
+    var escName = b.branch_name.replace(/'/g,"\\'");
     html += "<div class='card branch-card "+ab.borderCls+"'>";
     html += "<div class='between'><div class='row' style='gap:6px;'><span class='branch-title'>"+b.branch_name+"</span> <span class='pill "+(b.online?"pill-ok":"pill-bad")+"'>"+(b.online?"🟢 Online":"🔴 Offline")+"</span> <span class='pill "+ab.cls+"'>"+ab.text+"</span></div><span class='pill'>"+(b.version||"-")+"</span></div>";
     html += "<div class='muted' style='margin-top:4px;'>"+tr("plLbl")+": <b>"+b.active_playlist+"</b> • "+tr("seenLbl")+": "+b.last_seen+(paused?" • <span style='color:#fbbf24'>"+tr("pausedManual")+"</span>":"")+"</div>";
@@ -643,19 +643,19 @@ function renderBranches(){
     html += "<div class='row'>";
     if(hasPerm("can_volume")){
       html += "<div class='vol-bar'>";
-      html += "<button class='btn btn-sec btn-sm' onclick="branchVol('"+escName+"',"+Math.max(5,curVol-10)+")">🔉 -</button>";
+      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.max(5,curVol-10)+")\">🔉 -</button>";
       html += "<b style='min-width:34px;text-align:center;font-size:12px;'>"+curVol+"%</b>";
-      html += "<button class='btn btn-sec btn-sm' onclick="branchVol('"+escName+"',"+Math.min(100,curVol+10)+")">🔊 +</button>";
-      if(c.lock_local_volume) html += "<button class='btn btn-sec btn-sm' title='Global' onclick="branchCmd('"+escName+"',{action:'use_global_volume'})">"+tr("globalBtn")+"</button>";
+      html += "<button class='btn btn-sec btn-sm' onclick=\"branchVol('"+escName+"',"+Math.min(100,curVol+10)+")\">🔊 +</button>";
+      if(c.lock_local_volume) html += "<button class='btn btn-sec btn-sm' title='Global' onclick=\"branchCmd('"+escName+"',{action:'use_global_volume'})\">"+tr("globalBtn")+"</button>";
       html += "</div>";
     }
-    if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick="branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})">"+(paused?tr("btnResume"):tr("btnPause"))+"</button>";
-    if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick="branchCmd('"+escName+"',{action:'skip'})">⏭ Skip</button>";
-    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick="openBranchSong('"+escName+"')">"+tr("btnSong")+"</button>";
-    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick="branchCmd('"+escName+"',{action:'play_voiceover'})">"+tr("btnVo")+"</button>";
-    html += "<button class='btn btn-sec btn-sm' onclick="checkBranchAudio('"+escName+"')">"+tr("btnProbe")+"</button>";
-    if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick="branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})">"+(unlocked?tr("btnLock"):tr("btnUnlock"))+"</button>";
-    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick="confirmRestartBranch('"+escName+"')">"+tr("btnRestart")+"</button>";
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-sm "+(paused?"btn-ok":"btn-warn")+"' onclick=\"branchCmd('"+escName+"',{action:'toggle_pause',paused:"+(!paused)+"})\">"+(paused?tr("btnResume"):tr("btnPause"))+"</button>";
+    if(hasPerm("can_skip")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'skip'})\">⏭ Skip</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-sm' onclick=\"openBranchSong('"+escName+"')\">"+tr("btnSong")+"</button>";
+    if(hasPerm("can_broadcast_song")) html += "<button class='btn btn-warn btn-sm' onclick=\"branchCmd('"+escName+"',{action:'play_voiceover'})\">"+tr("btnVo")+"</button>";
+    html += "<button class='btn btn-sec btn-sm' onclick=\"checkBranchAudio('"+escName+"')\">"+tr("btnProbe")+"</button>";
+    if(hasPerm("can_lock_control")) html += "<button class='btn btn-sec btn-sm' onclick=\"branchCmd('"+escName+"',{action:'toggle_unlock',unlock:"+(!unlocked)+"})\">"+(unlocked?tr("btnLock"):tr("btnUnlock"))+"</button>";
+    if(hasPerm("can_play_pause")) html += "<button class='btn btn-bad btn-sm' onclick=\"confirmRestartBranch('"+escName+"')\">"+tr("btnRestart")+"</button>";
     html += "</div></div>";
   });
   $("branchesList").innerHTML = html || "<div class='card muted'>لا توجد فروع مطابقة</div>";
@@ -705,7 +705,7 @@ function broadcastSongAll(){
 }
 function openBranchSong(bName){
   var h = "<h3>🎵 تشغيل لـ "+bName+" فقط</h3><label class='muted'>رابط الأغنية من أنغامي</label><input id='mSongUrl' placeholder='https://open.anghami.com/...'>";
-  h += "<div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick="var u=$('mSongUrl').value.trim(); if(u){branchCmd('"+bName.replace(/'/g,"\'")+"',{action:'play_song',url:u}); closeModal();}">تشغيل الأغنية الآن</button>";
+  h += "<div class='row' style='margin-top:12px;'><button class='btn' style='flex:1;' onclick=\"var u=$('mSongUrl').value.trim(); if(u){branchCmd('"+bName.replace(/'/g,"\\'")+"',{action:'play_song',url:u}); closeModal();}\">تشغيل الأغنية الآن</button>";
   h += "<button class='btn btn-sec' onclick='closeModal()'>إلغاء</button></div>";
   openModal(h);
 }
@@ -765,8 +765,8 @@ function renderMediaFileList(elId, items, showPlaylistTag){
   if(!items || !items.length){ $(elId).innerHTML = "<div class='muted'>لا توجد ملفات مرفوعة حالياً</div>"; return; }
   var h = "";
   items.forEach(function(it){
-    var escId = it.id.replace(/'/g,"\'");
-    var escName = (it.rel_path||it.name).replace(/'/g,"\'");
+    var escId = it.id.replace(/'/g,"\\'");
+    var escName = (it.rel_path||it.name).replace(/'/g,"\\'");
     h += "<div class='track-box'><span>🎵 <b>"+it.name+"</b>"+(showPlaylistTag && it.playlist!=="default" ? " <span class='pill'>"+it.playlist+"</span>" : "")+" <span class='muted'>("+fmtSize(it.size)+")</span></span>";
     if(canM) h += "<button class='btn btn-bad btn-sm' onclick=\"deleteMediaFile('"+escId+"','"+escName+"')\">🗑</button>";
     h += "</div>";
@@ -900,7 +900,7 @@ function renderUsers(){
   var us = (STATE.data && STATE.data.users) || [];
   var html = "";
   us.forEach(function(u){
-    var esc = u.username.replace(/'/g,"\'");
+    var esc = u.username.replace(/'/g,"\\'");
     html += "<div class='card' style='background:rgba(0,0,0,0.25);margin-bottom:8px;'>";
     html += "<div class='between'><div><b>"+u.username+"</b> <span class='pill'>"+u.role+"</span></div><span class='pill "+(u.active?"pill-ok":"pill-bad")+"'>"+(u.active?"نشط":"موقوف")+"</span></div>";
     if(u.role!=="ADMIN"){
